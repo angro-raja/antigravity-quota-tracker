@@ -23,7 +23,7 @@ namespace AntigravityQuotaTracker
             {
                 return new QuotaSnapshot
                 {
-                    Error = "agy.exe ei leitud (PATH / WinGet)."
+                    Error = "agy.exe not found (PATH / WinGet)."
                 };
             }
 
@@ -56,7 +56,7 @@ namespace AntigravityQuotaTracker
                 catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
                 {
                     try { process.Kill(entireProcessTree: true); } catch { }
-                    return new QuotaSnapshot { Error = "agy usage päring aegus (15s)." };
+                    return new QuotaSnapshot { Error = "agy usage request timed out (15s)." };
                 }
 
                 var stdout = await stdoutTask.ConfigureAwait(false);
@@ -67,7 +67,7 @@ namespace AntigravityQuotaTracker
                     var errText = string.IsNullOrWhiteSpace(stderr) ? stdout : stderr;
                     return new QuotaSnapshot
                     {
-                        Error = $"agy usage viga ({process.ExitCode}): {Truncate(errText.Trim(), 120)}"
+                        Error = $"agy usage error ({process.ExitCode}): {Truncate(errText.Trim(), 120)}"
                     };
                 }
 
@@ -77,7 +77,7 @@ namespace AntigravityQuotaTracker
             {
                 return new QuotaSnapshot
                 {
-                    Error = $"Lugemise viga: {ex.Message}"
+                    Error = $"Read error: {ex.Message}"
                 };
             }
         }
@@ -88,7 +88,7 @@ namespace AntigravityQuotaTracker
 
             if (string.IsNullOrWhiteSpace(json))
             {
-                snapshot.Error = "Tühi vastus agy usage käsust.";
+                snapshot.Error = "Empty response from agy usage.";
                 return snapshot;
             }
 
@@ -100,7 +100,7 @@ namespace AntigravityQuotaTracker
                 !data.TryGetProperty("groups", out var groupsElem) ||
                 groupsElem.ValueKind != JsonValueKind.Array)
             {
-                snapshot.Error = "Ootamatu JSON formaat.";
+                snapshot.Error = "Unexpected JSON format.";
                 return snapshot;
             }
 
@@ -144,7 +144,7 @@ namespace AntigravityQuotaTracker
             }
 
             if (snapshot.Groups.Count == 0)
-                snapshot.Error = "Ühtegi limiidigruppi ei leitud.";
+                snapshot.Error = "No quota groups found.";
 
             return snapshot;
         }

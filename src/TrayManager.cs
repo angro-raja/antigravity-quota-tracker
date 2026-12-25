@@ -36,20 +36,20 @@ namespace AntigravityQuotaTracker
             _settings = settings;
             _menu = new ContextMenuStrip();
 
-            _statusItem = new ToolStripMenuItem("Laadin Antigravity limiite…") { Enabled = false };
+            _statusItem = new ToolStripMenuItem("Loading Antigravity limits…") { Enabled = false };
             _menu.Items.Add(_statusItem);
             _menu.Items.Add(new ToolStripSeparator());
 
-            var refreshItem = new ToolStripMenuItem("Uuenda kohe");
+            var refreshItem = new ToolStripMenuItem("Refresh now");
             refreshItem.Click += (_, _) => RefreshRequested?.Invoke();
             _menu.Items.Add(refreshItem);
 
-            _groupMenu = new ToolStripMenuItem("Mudeligrupp");
+            _groupMenu = new ToolStripMenuItem("Model group");
             _menu.Items.Add(_groupMenu);
 
             _menu.Items.Add(new ToolStripSeparator());
 
-            _showUsedItem = new ToolStripMenuItem("Näita kasutatud % (mitte alles %)")
+            _showUsedItem = new ToolStripMenuItem("Show used % (instead of remaining %)")
             {
                 CheckOnClick = true,
                 Checked = _settings.ShowUsedPercent
@@ -57,7 +57,7 @@ namespace AntigravityQuotaTracker
             _showUsedItem.CheckedChanged += (_, _) => DisplayModeChanged?.Invoke(_showUsedItem.Checked);
             _menu.Items.Add(_showUsedItem);
 
-            _showWidgetsItem = new ToolStripMenuItem("Näita taskbar-vidinaid (7D + 5H)")
+            _showWidgetsItem = new ToolStripMenuItem("Show taskbar widgets (7D + 5H)")
             {
                 CheckOnClick = true,
                 Checked = _settings.ShowWidgets
@@ -65,7 +65,7 @@ namespace AntigravityQuotaTracker
             _showWidgetsItem.CheckedChanged += (_, _) => WidgetsVisibilityChanged?.Invoke(_showWidgetsItem.Checked);
             _menu.Items.Add(_showWidgetsItem);
 
-            _dockItem = new ToolStripMenuItem("Dokitud taskbarile (automaatne asukoht)")
+            _dockItem = new ToolStripMenuItem("Dock to taskbar (auto position)")
             {
                 CheckOnClick = true,
                 Checked = _settings.DockToTaskbar
@@ -73,7 +73,7 @@ namespace AntigravityQuotaTracker
             _dockItem.CheckedChanged += (_, _) => DockToTaskbarChanged?.Invoke(_dockItem.Checked);
             _menu.Items.Add(_dockItem);
 
-            _compactItem = new ToolStripMenuItem("Kompaktne suurus")
+            _compactItem = new ToolStripMenuItem("Compact size")
             {
                 CheckOnClick = true,
                 Checked = _settings.CompactMode
@@ -81,7 +81,7 @@ namespace AntigravityQuotaTracker
             _compactItem.CheckedChanged += (_, _) => CompactModeChanged?.Invoke(_compactItem.Checked);
             _menu.Items.Add(_compactItem);
 
-            _clickThroughItem = new ToolStripMenuItem("Läbiklikitav režiim (Click-through)")
+            _clickThroughItem = new ToolStripMenuItem("Click-through mode")
             {
                 CheckOnClick = true,
                 Checked = _settings.ClickThrough
@@ -91,7 +91,7 @@ namespace AntigravityQuotaTracker
 
             _menu.Items.Add(new ToolStripSeparator());
 
-            _autoStartItem = new ToolStripMenuItem("Käivita Windowsiga")
+            _autoStartItem = new ToolStripMenuItem("Start with Windows")
             {
                 CheckOnClick = true,
                 Checked = AutoStartHelper.IsEnabled()
@@ -101,7 +101,7 @@ namespace AntigravityQuotaTracker
 
             _menu.Items.Add(new ToolStripSeparator());
 
-            var exitItem = new ToolStripMenuItem("Välju");
+            var exitItem = new ToolStripMenuItem("Exit");
             exitItem.Click += (_, _) => ExitRequested?.Invoke();
             _menu.Items.Add(exitItem);
 
@@ -110,7 +110,7 @@ namespace AntigravityQuotaTracker
             _notifyIcon = new NotifyIcon
             {
                 Icon = _trayIcon,
-                Text = "antigravity-quota-tracker • Laadin…",
+                Text = "Antigravity Quota Tracker • Loading…",
                 ContextMenuStrip = _menu,
                 Visible = true
             };
@@ -134,8 +134,8 @@ namespace AntigravityQuotaTracker
 
             if (!snapshot.IsSuccess || activeGroup == null)
             {
-                _statusItem.Text = snapshot.Error ?? "Andmed puuduvad";
-                SetNotifyText("antigravity-quota-tracker • Viga lugemisel");
+                _statusItem.Text = snapshot.Error ?? "No data available";
+                SetNotifyText("Antigravity Quota Tracker • Read error");
                 return;
             }
 
@@ -149,10 +149,10 @@ namespace AntigravityQuotaTracker
                 ? $"{(_settings.ShowUsedPercent ? fiveHour.UsedPercent : fiveHour.RemainingPercent)}%"
                 : "--";
 
-            string modeLabel = _settings.ShowUsedPercent ? "kasutatud" : "alles";
+            string modeLabel = _settings.ShowUsedPercent ? "used" : "remaining";
             _statusItem.Text = $"{activeGroup.Name}: 7D {wText} | 5H {fText} ({modeLabel})";
 
-            SetNotifyText($"antigravity-quota-tracker\n{activeGroup.Name}\n7D: {wText}  |  5H: {fText} ({modeLabel})");
+            SetNotifyText($"Antigravity Quota Tracker\n{activeGroup.Name}\n7D: {wText}  |  5H: {fText} ({modeLabel})");
         }
 
         private void PopulateGroups(List<QuotaGroup> groups, string? activeName)

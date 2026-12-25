@@ -46,7 +46,7 @@ They are designed to look and feel like **two native minimalist apps pinned dire
 - **Rich Hover Tooltip Cards** — Displays model group, remaining & used percentages, slim visual progress bar, exact reset countdown (`4d 16h`, `2h 36m`), and last refresh timestamp.
 - **Official Data Source Only** — Polls `agy.exe usage --output-format json` in a hidden background process (`CreateNoWindow = true`, 15 s timeout). No scraping, no undocumented endpoints, no credential handling.
 - **Instant Click-to-Refresh** — Left-click either ring icon to trigger an immediate refresh with a subtle pulse animation.
-- **Shift+Drag Repositioning** — Hold `Shift` and drag either icon independently anywhere on screen (or disable *Dokitud taskbarile* in the tray menu). Positions persist automatically.
+- **Shift+Drag Repositioning** — Hold `Shift` and drag either icon independently anywhere on screen (or disable *Dock to taskbar* in the tray menu). Positions persist automatically.
 - **Click-Through Mode** — Optional Win32 `WS_EX_TRANSPARENT` pass-through so mouse clicks go straight through the icons to windows underneath.
 - **Single-File Portable Executable** — Published as `AQT.exe` with `PublishSingleFile=true` so you can copy it anywhere (e.g., Desktop or Startup folder) without missing `.dll` errors.
 - **Auto-Start with Windows** — One-click toggle in the tray menu backed by `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run`.
@@ -130,42 +130,19 @@ Output binary: `dist/AQT.exe`. Add `--self-contained true` to bundle the .NET 8 
 | **Shift + Drag** either ring | Unlocks & moves that ring anywhere on screen |
 | **Left-click** tray icon | Toggles visibility of both ring widgets |
 
-### Context Menu Items (Estonian UI)
+### Context Menu Items
 
 | Menu Item | Description |
 | --- | --- |
-| `Uuenda kohe` | Force immediate refresh from `agy usage` |
-| `Mudeligrupp` | Switch active group (e.g., `Gemini Models`, `Claude and GPT models`) |
-| `Näita kasutatud % (mitte alles %)` | Toggle between **Remaining %** (default) and **Used %** |
-| `Näita taskbar-vidinaid (7D + 5H)` | Show or hide both floating circular rings |
-| `Dokitud taskbarile (automaatne asukoht)` | Auto-center on the vertical taskbar (or top-left fallback) |
-| `Kompaktne suurus` | Switch between standard (`38 DIP`) and compact (`32 DIP`) ring icons |
-| `Läbiklikitav režiim (Click-through)` | Pass mouse clicks through the widgets (`WS_EX_TRANSPARENT`) |
-| `Käivita Windowsiga` | Add/remove auto-start entry in Windows registry |
-| `Välju` | Cleanly dispose tray icon, close widgets, and exit |
-
----
-
-## Configuration
-
-Settings are persisted automatically to:
-
-```text
-%APPDATA%\antigravity-quota-tracker\settings.json
-```
-
-| Key | Type | Default | Description |
-| --- | --- | --- | --- |
-| `SelectedGroupName` | `string` | `"Gemini Models"` | Active model quota group |
-| `ShowUsedPercent` | `bool` | `false` | `false` = remaining %, `true` = used % |
-| `DockToTaskbar` | `bool` | `true` | Auto-dock icons to the top of vertical taskbar |
-| `ShowWidgets` | `bool` | `true` | Show floating `7D` & `5H` icons on launch |
-| `ClickThrough` | `bool` | `false` | Enable mouse click-through mode |
-| `CompactMode` | `bool` | `false` | `true` = `32 DIP` rings, `false` = `38 DIP` rings |
-| `PollIntervalSeconds` | `int` | `60` | Background polling interval (minimum `15`) |
-| `TopOffset` | `double` | `10` | Top margin in DIPs when docked to taskbar |
-| `IconGap` | `double` | `8` | Vertical gap in DIPs between `7D` and `5H` icons |
-| `Opacity` | `double` | `1.0` | Window opacity (`0.1`–`1.0`) |
+| `Refresh now` | Force immediate refresh from `agy usage` |
+| `Model group` | Switch active group (e.g., `Gemini Models`, `Claude and GPT models`) |
+| `Show used % (instead of remaining %)` | Toggle between **Remaining %** (default) and **Used %** |
+| `Show taskbar widgets (7D + 5H)` | Show or hide both floating circular rings |
+| `Dock to taskbar (auto position)` | Auto-center on the vertical taskbar (or top-left fallback) |
+| `Compact size` | Switch between standard (`38 DIP`) and compact (`32 DIP`) ring icons |
+| `Click-through mode` | Pass mouse clicks through the widgets (`WS_EX_TRANSPARENT`) |
+| `Start with Windows` | Add/remove auto-start entry in Windows registry |
+| `Exit` | Cleanly dispose tray icon, close widgets, and exit |
 
 ---
 
@@ -211,7 +188,7 @@ antigravity-quota-tracker/
   - Verify `agy usage --output-format json` works in your terminal and that you are logged in (`agy login`).
   - Check `%APPDATA%\antigravity-quota-tracker\error.log` for any runtime diagnostics.
 - **Icons aren't visible on the taskbar**
-  - Right-click the tray icon and ensure `Näita taskbar-vidinaid (7D + 5H)` and `Dokitud taskbarile` are both checked.
+  - Right-click the tray icon and ensure `Show taskbar widgets (7D + 5H)` and `Dock to taskbar (auto position)` are both checked.
   - Note: on Windows, some full-screen exclusive apps may temporarily draw over topmost overlay windows.
 
 ---

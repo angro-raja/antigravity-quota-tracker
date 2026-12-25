@@ -189,7 +189,7 @@ namespace AntigravityQuotaTracker
 
         public void UpdateBucket(QuotaBucket? bucket, QuotaGroup? group, QuotaSnapshot snapshot)
         {
-            string title = _kind == RingKind.Weekly ? "7-päeva limiit (7D)" : "5-tunni limiit (5H)";
+            string title = _kind == RingKind.Weekly ? "7-Day Limit (7D)" : "5-Hour Limit (5H)";
             TipTitle.Text = title;
             TipGroup.Text = group?.Name ?? "Antigravity";
 
@@ -198,9 +198,9 @@ namespace AntigravityQuotaTracker
                 ValueText.Text = "--";
                 RingArc.Data = null;
                 TipDetails.Text = string.IsNullOrWhiteSpace(snapshot.Error)
-                    ? "Andmed puuduvad"
+                    ? "No data available"
                     : snapshot.Error;
-                TipMeta.Text = "Klõpsa uuesti proovimiseks";
+                TipMeta.Text = "Click to retry";
                 TipBarFill.Width = 0;
                 return;
             }
@@ -231,11 +231,11 @@ namespace AntigravityQuotaTracker
             RingArc.Data = BuildArcGeometry(center, center, radius, displayPct);
 
             string resetLine = bucket.ResetTime.HasValue
-                ? $"\nLähtestub: {FormatResetTime(bucket.ResetTime.Value)}"
+                ? $"\nResets in: {FormatResetTime(bucket.ResetTime.Value)}"
                 : string.Empty;
 
-            TipDetails.Text = $"{remainingPct}% alles  •  {bucket.UsedPercent}% kasutatud{resetLine}";
-            TipMeta.Text = $"Uuendatud {snapshot.FetchedAt:HH:mm:ss}  •  Klõps = värskenda";
+            TipDetails.Text = $"{remainingPct}% left  •  {bucket.UsedPercent}% used{resetLine}";
+            TipMeta.Text = $"Updated {snapshot.FetchedAt:HH:mm:ss}  •  Click to refresh";
         }
 
         private static Geometry? BuildArcGeometry(double cx, double cy, double r, double percent)
@@ -270,13 +270,13 @@ namespace AntigravityQuotaTracker
             var local = resetUtc.ToLocalTime();
             var diff = resetUtc - DateTimeOffset.UtcNow;
             if (diff <= TimeSpan.Zero)
-                return "kohe";
+                return "now";
 
             string countdown;
             if (diff.TotalDays >= 1)
-                countdown = $"{(int)diff.TotalDays}p {diff.Hours}t";
+                countdown = $"{(int)diff.TotalDays}d {diff.Hours}h";
             else if (diff.TotalHours >= 1)
-                countdown = $"{(int)diff.TotalHours}t {diff.Minutes}m";
+                countdown = $"{(int)diff.TotalHours}h {diff.Minutes}m";
             else
                 countdown = $"{Math.Max(1, diff.Minutes)}m";
 
