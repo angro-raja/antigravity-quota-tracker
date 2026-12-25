@@ -20,9 +20,7 @@ namespace AntigravityQuotaTracker
         private readonly ToolStripMenuItem _clickThroughItem;
         private readonly ToolStripMenuItem _autoStartItem;
 
-        private Icon? _currentIcon;
-        private int _lastIconDisplayPct = -1;
-        private int _lastIconRemainingPct = -1;
+        private readonly Icon _trayIcon;
 
         public event Action? RefreshRequested;
         public event Action<string>? GroupSelected;
@@ -107,11 +105,11 @@ namespace AntigravityQuotaTracker
             exitItem.Click += (_, _) => ExitRequested?.Invoke();
             _menu.Items.Add(exitItem);
 
-            _currentIcon = IconRenderer.CreateTrayIcon(78, 78, RingKind.FiveHour, 64);
+            _trayIcon = IconRenderer.CreateAppTrayIcon(64);
 
             _notifyIcon = new NotifyIcon
             {
-                Icon = _currentIcon,
+                Icon = _trayIcon,
                 Text = "antigravity-quota-tracker • Laadin…",
                 ContextMenuStrip = _menu,
                 Visible = true
@@ -155,16 +153,6 @@ namespace AntigravityQuotaTracker
             _statusItem.Text = $"{activeGroup.Name}: 7D {wText} | 5H {fText} ({modeLabel})";
 
             SetNotifyText($"antigravity-quota-tracker\n{activeGroup.Name}\n7D: {wText}  |  5H: {fText} ({modeLabel})");
-
-            var primaryBucket = fiveHour ?? weekly;
-            if (primaryBucket != null)
-            {
-                int displayPct = _settings.ShowUsedPercent ? primaryBucket.UsedPercent : primaryBucket.RemainingPercent;
-                int remainingPct = primaryBucket.RemainingPercent;
-
-                if (displayPct != _lastIconDisplayPct || remainingPct != _lastIconRemainingPct)
-                    UpdateTrayIcon(displayPct, remainingPct);
-            }
         }
 
         private void PopulateGroups(List<QuotaGroup> groups, string? activeName)
@@ -185,18 +173,6 @@ namespace AntigravityQuotaTracker
             _groupMenu.Enabled = groups.Count > 0;
         }
 
-        private void UpdateTrayIcon(int displayPercent, int remainingPercent)
-        {
-            var newIcon = IconRenderer.CreateTrayIcon(displayPercent, remainingPercent, RingKind.FiveHour, 64);
-            var oldIcon = _currentIcon;
-            _currentIcon = newIcon;
-            _notifyIcon.Icon = newIcon;
-            oldIcon?.Dispose();
-
-            _lastIconDisplayPct = displayPercent;
-            _lastIconRemainingPct = remainingPercent;
-        }
-
         private void SetNotifyText(string text)
         {
             _notifyIcon.Text = text.Length <= 127 ? text : text.Substring(0, 126) + "…";
@@ -206,7 +182,7 @@ namespace AntigravityQuotaTracker
         {
             _notifyIcon.Visible = false;
             _notifyIcon.Dispose();
-            _currentIcon?.Dispose();
+            _trayIcon.Dispose();
             _menu.Dispose();
         }
     }

@@ -32,6 +32,21 @@ namespace AntigravityQuotaTracker
             return (Color.FromArgb(255, 22, 163, 74), Color.FromArgb(255, 21, 128, 61));         // Dark Green (> 60%)
         }
 
+        public static Icon CreateAppTrayIcon(int size = 64)
+        {
+            using var bmp = RenderDoubleOrbitAppLogo(size);
+            var hIcon = bmp.GetHicon();
+            try
+            {
+                using var temp = Icon.FromHandle(hIcon);
+                return (Icon)temp.Clone();
+            }
+            finally
+            {
+                DestroyIcon(hIcon);
+            }
+        }
+
         public static Icon CreateTrayIcon(int displayPercent, int remainingPercentForColor, RingKind kind = RingKind.FiveHour, int size = 64)
         {
             using var bmp = RenderBitmap(displayPercent, remainingPercentForColor, kind, size, showPercentSign: size >= 96);

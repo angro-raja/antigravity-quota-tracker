@@ -26,10 +26,18 @@ They are designed to look and feel like **two native minimalist apps pinned dire
 
 ---
 
+## Preview
+
+<p align="center">
+  <img src="Assets/screenshot-taskbar.png" alt="AQT 7D and 5H circular ring widgets on vertical Windows taskbar" width="620" />
+</p>
+
+---
+
 ## Key Features
 
 - **Dual Standalone Taskbar Rings** — Two independent frameless circular badges (`7D` on top, `5H` below) centered automatically on vertical Windows taskbars (`Shell_TrayWnd`), with full DPI awareness (100% / 125% / 150% / 200%).
-- **Live Dynamic Tray Icon** — Round Antigravity-inspired icon rendered in real time with the current percentage (`5H` quota) and matching progress arc.
+- **Consistent App & Tray Icon** — System tray icon matches the `AQT.exe` Double Orbit Antigravity rainbow logo cleanly, while the `7D` and `5H` taskbar rings show live color-coded percentages.
 - **Health-Aware Color Gradients**
   - Dark Green (`> 60%` remaining): `#16A34A → #15803D`
   - Dark Yellow (`41–60%` remaining): `#CA8A04 → #A16207`
