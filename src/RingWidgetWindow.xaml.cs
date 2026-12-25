@@ -10,8 +10,9 @@ namespace AntigravityQuotaTracker
 {
     public partial class RingWidgetWindow : Window
     {
+        public const double SizeDip = 38.0;
+
         private const int GWL_EXSTYLE = -20;
-        private const int WS_EX_TRANSPARENT = 0x00000020;
         private const int WS_EX_TOOLWINDOW = 0x00000080;
         private const int WS_EX_NOACTIVATE = 0x08000000;
         private const int WM_WINDOWPOSCHANGING = 0x0046;
@@ -51,35 +52,31 @@ namespace AntigravityQuotaTracker
         private static extern IntPtr FindWindow(string lpClassName, string? lpWindowName);
 
         private readonly RingKind _kind;
-        private readonly AppSettings _settings;
-        private bool _dragged;
-        private Point _mouseDownPos;
         private HwndSource? _hwndSource;
 
         public event Action? ContextMenuRequested;
         public event Action? RefreshRequested;
-        public event Action<double, double>? CustomPositionChanged;
 
-        public double WidgetSizeDip => _settings.CompactMode ? 32 : 38;
-
-        public RingWidgetWindow(RingKind kind, AppSettings settings)
+        public RingWidgetWindow(RingKind kind)
         {
             _kind = kind;
-            _settings = settings;
             InitializeComponent();
 
-            Title = kind == RingKind.Weekly ? "AGY 7D" : "AGY 5H";
+            Title = kind == RingKind.Weekly ? "AQT 7D" : "AQT 5H";
             KindLabel.Text = kind == RingKind.Weekly ? "7D" : "5H";
 
-            ApplySizeMode();
-            Opacity = _settings.Opacity;
+            Width = SizeDip;
+            Height = SizeDip;
 
             SourceInitialized += (_, _) =>
             {
-                ApplyWindowStyles();
                 var hwnd = new WindowInteropHelper(this).Handle;
                 if (hwnd != IntPtr.Zero)
                 {
+                    int exStyle = GetWindowLong(hwnd, GWL_EXSTYLE);
+                    exStyle |= WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
+                    SetWindowLong(hwnd, GWL_EXSTYLE, exStyle);
+
                     _hwndSource = HwndSource.FromHwnd(hwnd);
                     _hwndSource?.AddHook(WndProc);
                 }
@@ -94,7 +91,6 @@ namespace AntigravityQuotaTracker
             if (msg == WM_WINDOWPOSCHANGING && lParam != IntPtr.Zero)
             {
                 var wp = Marshal.PtrToStructure<WINDOWPOS>(lParam);
-                // Prevent Windows from demoting our widget beneath the taskbar or normal windows
                 wp.flags &= ~SWP_NOZORDER;
                 wp.hwndInsertAfter = HWND_TOPMOST;
                 Marshal.StructureToPtr(wp, lParam, fDeleteOld: false);
@@ -108,7 +104,6 @@ namespace AntigravityQuotaTracker
             var tbHwnd = FindWindow("Shell_TrayWnd", null);
             if (hwnd == IntPtr.Zero || tbHwnd == IntPtr.Zero) return false;
 
-            // Walk upward in Z-order: if we encounter Shell_TrayWnd above us, we need to re-assert topmost
             IntPtr cur = GetWindow(hwnd, GW_HWNDPREV);
             int guard = 0;
             while (cur != IntPtr.Zero && guard < 200)
@@ -119,42 +114,6 @@ namespace AntigravityQuotaTracker
                 guard++;
             }
             return false;
-        }
-
-        public void ApplyWindowStyles()
-        {
-            var hwnd = new WindowInteropHelper(this).Handle;
-            if (hwnd == IntPtr.Zero) return;
-
-            int exStyle = GetWindowLong(hwnd, GWL_EXSTYLE);
-            exStyle |= WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
-
-            if (_settings.ClickThrough)
-                exStyle |= WS_EX_TRANSPARENT;
-            else
-                exStyle &= ~WS_EX_TRANSPARENT;
-
-            SetWindowLong(hwnd, GWL_EXSTYLE, exStyle);
-        }
-
-        public void ApplySizeMode()
-        {
-            double size = WidgetSizeDip;
-            Width = size;
-            Height = size;
-
-            bool compact = _settings.CompactMode;
-            double ringMargin = compact ? 3.2 : 3.8;
-            double stroke = compact ? 2.4 : 2.8;
-
-            BgDisc.Margin = new Thickness(compact ? 1.5 : 2.0);
-            OuterRim.Margin = new Thickness(compact ? 1.5 : 2.0);
-            RingTrack.Margin = new Thickness(ringMargin);
-            RingTrack.StrokeThickness = stroke;
-            RingArc.StrokeThickness = stroke;
-
-            ValueText.FontSize = compact ? 9.8 : 11.2;
-            KindLabel.FontSize = compact ? 5.8 : 6.6;
         }
 
         public (double scaleX, double scaleY) GetDpiScale()
@@ -172,9 +131,7 @@ namespace AntigravityQuotaTracker
         {
             var hwnd = new WindowInteropHelper(this).Handle;
             if (hwnd != IntPtr.Zero)
-            {
                 SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-            }
         }
 
         public void PulseRefresh()
@@ -189,28 +146,22 @@ namespace AntigravityQuotaTracker
 
         public void UpdateBucket(QuotaBucket? bucket, QuotaGroup? group, QuotaSnapshot snapshot)
         {
-            string title = _kind == RingKind.Weekly ? "7-Day Limit (7D)" : "5-Hour Limit (5H)";
-            TipTitle.Text = title;
+            TipTitle.Text = _kind == RingKind.Weekly ? "7-Day Limit (7D)" : "5-Hour Limit (5H)";
             TipGroup.Text = group?.Name ?? "Antigravity";
 
             if (!snapshot.IsSuccess || bucket == null)
             {
                 ValueText.Text = "--";
                 RingArc.Data = null;
-                TipDetails.Text = string.IsNullOrWhiteSpace(snapshot.Error)
-                    ? "No data available"
-                    : snapshot.Error;
+                TipDetails.Text = string.IsNullOrWhiteSpace(snapshot.Error) ? "No data available" : snapshot.Error;
                 TipMeta.Text = "Click to retry";
                 TipBarFill.Width = 0;
                 return;
             }
 
             int remainingPct = bucket.RemainingPercent;
-            int displayPct = _settings.ShowUsedPercent ? bucket.UsedPercent : remainingPct;
+            ValueText.Text = $"{remainingPct}";
 
-            ValueText.Text = $"{displayPct}";
-
-            // Dynamic Antigravity gradient colors
             var (cStart, cEnd) = IconRenderer.GetGradientColors(remainingPct, _kind);
             var wStart = Color.FromArgb(cStart.A, cStart.R, cStart.G, cStart.B);
             var wEnd = Color.FromArgb(cEnd.A, cEnd.R, cEnd.G, cEnd.B);
@@ -220,15 +171,14 @@ namespace AntigravityQuotaTracker
             ArchWatermark.Stroke = new SolidColorBrush(Color.FromArgb(52, cStart.R, cStart.G, cStart.B));
             TipAccentDot.Fill = new SolidColorBrush(wStart);
             TipBarFill.Background = new LinearGradientBrush(wStart, wEnd, 0);
-            TipBarFill.Width = Math.Max(0, 205.0 * (displayPct / 100.0));
+            TipBarFill.Width = Math.Max(0, 205.0 * (remainingPct / 100.0));
 
-            double size = WidgetSizeDip;
-            double margin = _settings.CompactMode ? 3.2 : 3.8;
-            double stroke = _settings.CompactMode ? 2.4 : 2.8;
-            double radius = (size - margin * 2.0 - stroke) / 2.0;
-            double center = size / 2.0;
+            double margin = 3.8;
+            double stroke = 2.8;
+            double radius = (SizeDip - margin * 2.0 - stroke) / 2.0;
+            double center = SizeDip / 2.0;
 
-            RingArc.Data = BuildArcGeometry(center, center, radius, displayPct);
+            RingArc.Data = BuildArcGeometry(center, center, radius, remainingPct);
 
             string resetLine = bucket.ResetTime.HasValue
                 ? $"\nResets in: {FormatResetTime(bucket.ResetTime.Value)}"
@@ -307,43 +257,13 @@ namespace AntigravityQuotaTracker
 
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (_settings.ClickThrough) return;
-
-            _dragged = false;
-            _mouseDownPos = e.GetPosition(this);
-
-            bool allowDrag = !_settings.DockToTaskbar || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
-            if (allowDrag)
-            {
-                try
-                {
-                    DragMove();
-                    _dragged = true;
-                }
-                catch
-                {
-                    // Mouse may have been released before DragMove started.
-                }
-            }
+            // Click handled on mouse up for refresh.
         }
 
         private void Window_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            if (_settings.ClickThrough) return;
-
-            if (_dragged)
-            {
-                CustomPositionChanged?.Invoke(Left, Top);
-                _dragged = false;
-                return;
-            }
-
-            var delta = e.GetPosition(this) - _mouseDownPos;
-            if (Math.Abs(delta.X) < 4 && Math.Abs(delta.Y) < 4)
-            {
-                PulseRefresh();
-                RefreshRequested?.Invoke();
-            }
+            PulseRefresh();
+            RefreshRequested?.Invoke();
         }
 
         private void Window_MouseRightButtonUp(object sender, MouseButtonEventArgs e)

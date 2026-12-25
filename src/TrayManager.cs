@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -9,31 +8,14 @@ namespace AntigravityQuotaTracker
     {
         private readonly NotifyIcon _notifyIcon;
         private readonly ContextMenuStrip _menu;
-        private readonly AppSettings _settings;
-
         private readonly ToolStripMenuItem _statusItem;
-        private readonly ToolStripMenuItem _groupMenu;
-        private readonly ToolStripMenuItem _showUsedItem;
-        private readonly ToolStripMenuItem _showWidgetsItem;
-        private readonly ToolStripMenuItem _dockItem;
-        private readonly ToolStripMenuItem _compactItem;
-        private readonly ToolStripMenuItem _clickThroughItem;
-        private readonly ToolStripMenuItem _autoStartItem;
-
         private readonly Icon _trayIcon;
 
         public event Action? RefreshRequested;
-        public event Action<string>? GroupSelected;
-        public event Action<bool>? DisplayModeChanged;
-        public event Action<bool>? WidgetsVisibilityChanged;
-        public event Action<bool>? DockToTaskbarChanged;
-        public event Action<bool>? CompactModeChanged;
-        public event Action<bool>? ClickThroughChanged;
         public event Action? ExitRequested;
 
-        public TrayManager(AppSettings settings)
+        public TrayManager()
         {
-            _settings = settings;
             _menu = new ContextMenuStrip();
 
             _statusItem = new ToolStripMenuItem("Loading Antigravity limits…") { Enabled = false };
@@ -43,63 +25,6 @@ namespace AntigravityQuotaTracker
             var refreshItem = new ToolStripMenuItem("Refresh now");
             refreshItem.Click += (_, _) => RefreshRequested?.Invoke();
             _menu.Items.Add(refreshItem);
-
-            _groupMenu = new ToolStripMenuItem("Model group");
-            _menu.Items.Add(_groupMenu);
-
-            _menu.Items.Add(new ToolStripSeparator());
-
-            _showUsedItem = new ToolStripMenuItem("Show used % (instead of remaining %)")
-            {
-                CheckOnClick = true,
-                Checked = _settings.ShowUsedPercent
-            };
-            _showUsedItem.CheckedChanged += (_, _) => DisplayModeChanged?.Invoke(_showUsedItem.Checked);
-            _menu.Items.Add(_showUsedItem);
-
-            _showWidgetsItem = new ToolStripMenuItem("Show taskbar widgets (7D + 5H)")
-            {
-                CheckOnClick = true,
-                Checked = _settings.ShowWidgets
-            };
-            _showWidgetsItem.CheckedChanged += (_, _) => WidgetsVisibilityChanged?.Invoke(_showWidgetsItem.Checked);
-            _menu.Items.Add(_showWidgetsItem);
-
-            _dockItem = new ToolStripMenuItem("Dock to taskbar (auto position)")
-            {
-                CheckOnClick = true,
-                Checked = _settings.DockToTaskbar
-            };
-            _dockItem.CheckedChanged += (_, _) => DockToTaskbarChanged?.Invoke(_dockItem.Checked);
-            _menu.Items.Add(_dockItem);
-
-            _compactItem = new ToolStripMenuItem("Compact size")
-            {
-                CheckOnClick = true,
-                Checked = _settings.CompactMode
-            };
-            _compactItem.CheckedChanged += (_, _) => CompactModeChanged?.Invoke(_compactItem.Checked);
-            _menu.Items.Add(_compactItem);
-
-            _clickThroughItem = new ToolStripMenuItem("Click-through mode")
-            {
-                CheckOnClick = true,
-                Checked = _settings.ClickThrough
-            };
-            _clickThroughItem.CheckedChanged += (_, _) => ClickThroughChanged?.Invoke(_clickThroughItem.Checked);
-            _menu.Items.Add(_clickThroughItem);
-
-            _menu.Items.Add(new ToolStripSeparator());
-
-            _autoStartItem = new ToolStripMenuItem("Start with Windows")
-            {
-                CheckOnClick = true,
-                Checked = AutoStartHelper.IsEnabled()
-            };
-            _autoStartItem.CheckedChanged += (_, _) => AutoStartHelper.SetEnabled(_autoStartItem.Checked);
-            _menu.Items.Add(_autoStartItem);
-
-            _menu.Items.Add(new ToolStripSeparator());
 
             var exitItem = new ToolStripMenuItem("Exit");
             exitItem.Click += (_, _) => ExitRequested?.Invoke();
@@ -114,24 +39,15 @@ namespace AntigravityQuotaTracker
                 ContextMenuStrip = _menu,
                 Visible = true
             };
-
-            _notifyIcon.MouseClick += (_, e) =>
-            {
-                if (e.Button == MouseButtons.Left)
-                    _showWidgetsItem.Checked = !_showWidgetsItem.Checked;
-            };
         }
 
         public void ShowContextMenuAtCursor()
         {
-            _autoStartItem.Checked = AutoStartHelper.IsEnabled();
             _menu.Show(Cursor.Position);
         }
 
         public void UpdateQuota(QuotaSnapshot snapshot, QuotaGroup? activeGroup)
         {
-            PopulateGroups(snapshot.Groups, activeGroup?.Name);
-
             if (!snapshot.IsSuccess || activeGroup == null)
             {
                 _statusItem.Text = snapshot.Error ?? "No data available";
@@ -139,38 +55,11 @@ namespace AntigravityQuotaTracker
                 return;
             }
 
-            var weekly = activeGroup.Weekly;
-            var fiveHour = activeGroup.FiveHour;
+            string wText = activeGroup.Weekly != null ? $"{activeGroup.Weekly.RemainingPercent}%" : "--";
+            string fText = activeGroup.FiveHour != null ? $"{activeGroup.FiveHour.RemainingPercent}%" : "--";
 
-            string wText = weekly != null
-                ? $"{(_settings.ShowUsedPercent ? weekly.UsedPercent : weekly.RemainingPercent)}%"
-                : "--";
-            string fText = fiveHour != null
-                ? $"{(_settings.ShowUsedPercent ? fiveHour.UsedPercent : fiveHour.RemainingPercent)}%"
-                : "--";
-
-            string modeLabel = _settings.ShowUsedPercent ? "used" : "remaining";
-            _statusItem.Text = $"{activeGroup.Name}: 7D {wText} | 5H {fText} ({modeLabel})";
-
-            SetNotifyText($"Antigravity Quota Tracker\n{activeGroup.Name}\n7D: {wText}  |  5H: {fText} ({modeLabel})");
-        }
-
-        private void PopulateGroups(List<QuotaGroup> groups, string? activeName)
-        {
-            _groupMenu.DropDownItems.Clear();
-
-            foreach (var g in groups)
-            {
-                var item = new ToolStripMenuItem(g.Name)
-                {
-                    Checked = string.Equals(g.Name, activeName, StringComparison.OrdinalIgnoreCase)
-                };
-                var groupName = g.Name;
-                item.Click += (_, _) => GroupSelected?.Invoke(groupName);
-                _groupMenu.DropDownItems.Add(item);
-            }
-
-            _groupMenu.Enabled = groups.Count > 0;
+            _statusItem.Text = $"{activeGroup.Name}: 7D {wText} | 5H {fText}";
+            SetNotifyText($"Antigravity Quota Tracker\n{activeGroup.Name}\n7D: {wText}  |  5H: {fText} remaining");
         }
 
         private void SetNotifyText(string text)

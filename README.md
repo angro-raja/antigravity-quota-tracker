@@ -1,28 +1,17 @@
 <div align="center">
 
-<img src="Assets/logo.png" alt="antigravity-quota-tracker logo" width="112" height="112" />
+<img src="Assets/logo.png" alt="AQT logo" width="112" height="112" />
 
-# antigravity-quota-tracker
+# antigravity-quota-tracker (AQT)
 
-**A minimalist, native Windows system-tray & taskbar quota tracker for Google Antigravity's 7-day (`7D`) and 5-hour (`5H`) usage limits.**
+**Zero-settings, minimalist Windows taskbar & system tray quota tracker for Google Antigravity's 7-day (`7D`) and 5-hour (`5H`) limits.**
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6?style=flat-square&logo=windows)](https://microsoft.com/windows)
 [![.NET](https://img.shields.io/badge/.NET-8.0%20WPF-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
-[![Output](https://img.shields.io/badge/Single--File%20Exe-~300%20KB-38BDF8?style=flat-square)](https://github.com/angro-raja/antigravity-quota-tracker/releases)
-[![License: MIT](https://img.shields.io/badge/License-MIT-8B5CF6?style=flat-square)](LICENSE)
+[![Single-File](https://img.shields.io/badge/Single--File%20Exe-~330%20KB-16A34A?style=flat-square)](https://github.com/angro-raja/antigravity-quota-tracker/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6366F1?style=flat-square)](LICENSE)
 
 </div>
-
----
-
-## Overview
-
-`antigravity-quota-tracker` runs quietly in the Windows system tray and renders **two standalone, circular progress-ring icon widgets** pinned at the top of your vertical taskbar (or top-left corner of the screen on horizontal taskbars):
-
-- **Top ring (`7D`)** — Weekly rolling quota remaining
-- **Bottom ring (`5H`)** — 5-hour rolling quota remaining
-
-They are designed to look and feel like **two native minimalist apps pinned directly to the top of your taskbar** — no heavy card frame, no Alt+Tab clutter, zero focus stealing, and dynamic color + percentage updates powered by the official `agy usage --output-format json` CLI command.
 
 ---
 
@@ -34,22 +23,42 @@ They are designed to look and feel like **two native minimalist apps pinned dire
 
 ---
 
-## Key Features
+## Install & Run (One Command)
 
-- **Dual Standalone Taskbar Rings** — Two independent frameless circular badges (`7D` on top, `5H` below) centered automatically on vertical Windows taskbars (`Shell_TrayWnd`), with full DPI awareness (100% / 125% / 150% / 200%).
-- **Consistent App & Tray Icon** — System tray icon matches the `AQT.exe` Double Orbit Antigravity rainbow logo cleanly, while the `7D` and `5H` taskbar rings show live color-coded percentages.
-- **Health-Aware Color Gradients**
-  - Dark Green (`> 60%` remaining): `#16A34A → #15803D`
-  - Dark Yellow (`41–60%` remaining): `#CA8A04 → #A16207`
-  - Dark Orange (`21–40%` remaining): `#EA580C → #C2410C`
-  - Dark Red (`≤ 20%` remaining): `#DC2626 → #991B1B`
-- **Rich Hover Tooltip Cards** — Displays model group, remaining & used percentages, slim visual progress bar, exact reset countdown (`4d 16h`, `2h 36m`), and last refresh timestamp.
-- **Official Data Source Only** — Polls `agy.exe usage --output-format json` in a hidden background process (`CreateNoWindow = true`, 15 s timeout). No scraping, no undocumented endpoints, no credential handling.
-- **Instant Click-to-Refresh** — Left-click either ring icon to trigger an immediate refresh with a subtle pulse animation.
-- **Shift+Drag Repositioning** — Hold `Shift` and drag either icon independently anywhere on screen (or disable *Dock to taskbar* in the tray menu). Positions persist automatically.
-- **Click-Through Mode** — Optional Win32 `WS_EX_TRANSPARENT` pass-through so mouse clicks go straight through the icons to windows underneath.
-- **Single-File Portable Executable** — Published as `AQT.exe` with `PublishSingleFile=true` so you can copy it anywhere (e.g., Desktop or Startup folder) without missing `.dll` errors.
-- **Auto-Start with Windows** — One-click toggle in the tray menu backed by `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run`.
+Paste this into **PowerShell** — it downloads `AQT.exe`, unblocks it, creates a **Desktop shortcut (`AQT.lnk`)**, and launches it immediately:
+
+```powershell
+$d="$env:LOCALAPPDATA\Programs\AQT"; New-Item -ItemType Directory -Force $d | Out-Null; $e="$d\AQT.exe"; Invoke-WebRequest "https://github.com/angro-raja/antigravity-quota-tracker/releases/latest/download/AQT.exe" -OutFile $e; Unblock-File $e; $s=(New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\AQT.lnk"); $s.TargetPath=$e; $s.IconLocation=$e; $s.Save(); Start-Process $e
+```
+
+Or simply download **[AQT.exe (Latest Release)](https://github.com/angro-raja/antigravity-quota-tracker/releases/latest/download/AQT.exe)** and double-click it.
+
+---
+
+## How It Works
+
+**No settings. No configuration. Just run it.**
+
+- **Top ring (`7D`)** — Weekly Gemini quota remaining
+- **Bottom ring (`5H`)** — 5-hour Gemini quota remaining
+- Auto-docks at the top of a **vertical taskbar** (or top-left corner on horizontal taskbars) with full DPI awareness
+- Updates automatically every **60 seconds** using the official `agy usage --output-format json` CLI command
+- Color changes automatically by remaining quota:
+  - **Dark Green** (`> 60%`): `#16A34A → #15803D`
+  - **Dark Yellow** (`41–60%`): `#CA8A04 → #A16207`
+  - **Dark Orange** (`21–40%`): `#EA580C → #C2410C`
+  - **Dark Red** (`≤ 20%`): `#DC2626 → #991B1B`
+- System tray icon matches the `AQT.exe` Double Orbit Antigravity rainbow logo
+
+---
+
+## Controls
+
+| Action | Result |
+| --- | --- |
+| **Hover** over `7D` or `5H` ring | Shows detailed tooltip with progress bar & reset time |
+| **Left-click** either ring | Instant refresh (with subtle pulse) |
+| **Right-click** ring or tray icon | Opens menu: `Refresh now` / `Exit` |
 
 ---
 
@@ -58,8 +67,7 @@ They are designed to look and feel like **two native minimalist apps pinned dire
 ```mermaid
 flowchart TD
     CLI["agy.exe usage --output-format json"] -->|"stdout JSON (hidden)"| QS["QuotaService"]
-    QS -->|"QuotaSnapshot"| APP["App Orchestrator"]
-    CFG["AppSettings (%APPDATA%)"] <--> APP
+    QS -->|"QuotaSnapshot"| APP["App"]
     TB["TaskbarHelper (Shell_TrayWnd + DPI)"] -->|"Exact DIP coords"| W1
     TB -->|"Exact DIP coords"| W2
 
@@ -69,9 +77,9 @@ flowchart TD
         TM["TrayManager (NotifyIcon)"]
     end
 
-    APP -->|"7D Bucket"| W1
-    APP -->|"5H Bucket"| W2
-    APP -->|"Menu + Tooltip"| TM
+    APP -->|"7D Remaining %"| W1
+    APP -->|"5H Remaining %"| W2
+    APP -->|"Status + Menu"| TM
 ```
 
 ---
@@ -79,25 +87,22 @@ flowchart TD
 ## Requirements
 
 - **Windows 10 or 11** (64-bit)
-- **.NET 8 Desktop Runtime** (installed by default if you have the .NET 8 SDK; or build with `--self-contained true` to bundle it)
-- **Google Antigravity CLI (`agy.exe`)** installed and signed in (`agy login`), accessible via `PATH` or `%LOCALAPPDATA%\Microsoft\WinGet\Links\agy.exe`
+- **.NET 8 Desktop Runtime**
+- **Google Antigravity CLI (`agy.exe`)** signed in via `agy login`
 
 ---
 
-## Quick Start
+## Troubleshooting
 
-### Option 1 — Direct Download (Easiest)
+- **"Windows protected your PC" (SmartScreen)**
+  - `AQT.exe` is an unsigned open-source executable. Use the one-line PowerShell install above (which runs `Unblock-File`), click **More info → Run anyway**, or verify the `AQT.exe.sha256` file on the release page:
+    ```powershell
+    Get-FileHash .\AQT.exe -Algorithm SHA256
+    ```
+- **Icons show `--`**
+  - Make sure `agy usage --output-format json` works in your terminal (`agy login`).
 
-1. Download **[AQT.exe (Latest Release)](https://github.com/angro-raja/antigravity-quota-tracker/releases/latest/download/AQT.exe)**.
-2. Double-click `AQT.exe` to start (it works from any folder — Desktop, Documents, etc.).
-
-### Option 2 — One-Line PowerShell Install
-
-Downloads the latest `AQT.exe` to `%LOCALAPPDATA%\Programs\AQT\`, unblocks it, and launches it:
-
-```powershell
-$dir = "$env:LOCALAPPDATA\Programs\AQT"; New-Item -ItemType Directory -Force $dir | Out-Null; Invoke-WebRequest "https://github.com/angro-raja/antigravity-quota-tracker/releases/latest/download/AQT.exe" -OutFile "$dir\AQT.exe"; Unblock-File "$dir\AQT.exe"; Start-Process "$dir\AQT.exe"
-```
+---
 
 <details>
 <summary><b>Build from Source (Developers)</b></summary>
@@ -114,84 +119,7 @@ dotnet publish src/antigravity-quota-tracker.csproj `
   -o dist
 ```
 
-Output binary: `dist/AQT.exe`. Add `--self-contained true` to bundle the .NET 8 runtime.
-
 </details>
-
----
-
-## Controls & Tray Menu
-
-| Action | Result |
-| --- | --- |
-| **Hover** over `7D` or `5H` ring | Shows detailed tooltip card with progress bar & reset time |
-| **Left-click** either ring | Triggers an immediate quota refresh (with subtle pulse) |
-| **Right-click** either ring or tray icon | Opens the context menu |
-| **Shift + Drag** either ring | Unlocks & moves that ring anywhere on screen |
-| **Left-click** tray icon | Toggles visibility of both ring widgets |
-
-### Context Menu Items
-
-| Menu Item | Description |
-| --- | --- |
-| `Refresh now` | Force immediate refresh from `agy usage` |
-| `Model group` | Switch active group (e.g., `Gemini Models`, `Claude and GPT models`) |
-| `Show used % (instead of remaining %)` | Toggle between **Remaining %** (default) and **Used %** |
-| `Show taskbar widgets (7D + 5H)` | Show or hide both floating circular rings |
-| `Dock to taskbar (auto position)` | Auto-center on the vertical taskbar (or top-left fallback) |
-| `Compact size` | Switch between standard (`38 DIP`) and compact (`32 DIP`) ring icons |
-| `Click-through mode` | Pass mouse clicks through the widgets (`WS_EX_TRANSPARENT`) |
-| `Start with Windows` | Add/remove auto-start entry in Windows registry |
-| `Exit` | Cleanly dispose tray icon, close widgets, and exit |
-
----
-
-## Project Structure
-
-```text
-antigravity-quota-tracker/
-├── Assets/
-│   ├── app.ico                          # Multi-resolution (16–256px) round logo icon
-│   └── logo.png                         # README preview image
-├── src/
-│   ├── antigravity-quota-tracker.csproj # .NET 8 WPF + WinForms project (single-file ready)
-│   ├── App.xaml / App.xaml.cs           # Lifecycle, polling loop, dual widgets, error logger
-│   ├── RingWidgetWindow.xaml / .cs      # Standalone circular ring icon window & tooltip card
-│   ├── TrayManager.cs                   # System tray NotifyIcon, dynamic icon & menu
-│   ├── IconRenderer.cs                  # GDI+ vector renderer for round logo & tray icons
-│   ├── TaskbarHelper.cs                 # Shell_TrayWnd detection & DPI-aware positioning
-│   ├── QuotaService.cs                  # Hidden agy.exe usage --output-format json client
-│   ├── AutoStartHelper.cs               # HKCU Run registry helper
-│   └── Models.cs                        # Data models & JSON settings persistence
-├── .gitignore
-├── LICENSE
-└── README.md
-```
-
----
-
-## Troubleshooting
-
-- **"Windows protected your PC" (SmartScreen warning)**
-  - Because `AQT.exe` is an unsigned open-source executable downloaded from GitHub, Windows Defender SmartScreen displays *Unknown publisher* on first run. GitHub cannot be added as a Windows Trusted Publisher directly — SmartScreen requires an **Authenticode code-signing certificate** (e.g., [SignPath.io](https://signpath.io) free for open-source projects, or Azure Trusted Signing) or accumulated download reputation.
-  - **Verify integrity** using the `AQT.exe.sha256` checksum attached to each release:
-    ```powershell
-    Get-FileHash .\AQT.exe -Algorithm SHA256
-    ```
-  - **Safe ways to run it:**
-    - Click **More info → Run anyway** on the SmartScreen prompt after verifying the hash.
-    - Or run `Unblock-File .\AQT.exe` in PowerShell to remove the browser download marker.
-    - Or build it locally from source (`dotnet publish` below), which never triggers SmartScreen.
-- **App doesn't start when copied to Desktop**
-  - Always use the single-file published executable (`dist/AQT.exe`), **not** the raw multi-file build output from `bin/Release/net8.0-windows/`. Copying only the raw `.exe` without its `.dll` will fail with *"The application to execute does not exist"*.
-- **Icons show `--`**
-  - Verify `agy usage --output-format json` works in your terminal and that you are logged in (`agy login`).
-  - Check `%APPDATA%\antigravity-quota-tracker\error.log` for any runtime diagnostics.
-- **Icons aren't visible on the taskbar**
-  - Right-click the tray icon and ensure `Show taskbar widgets (7D + 5H)` and `Dock to taskbar (auto position)` are both checked.
-  - Note: on Windows, some full-screen exclusive apps may temporarily draw over topmost overlay windows.
-
----
 
 ## License
 
