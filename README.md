@@ -19,8 +19,8 @@
 
 `antigravity-quota-tracker` runs quietly in the Windows system tray and renders **two standalone, circular progress-ring icon widgets** pinned at the top of your vertical taskbar (or top-left corner of the screen on horizontal taskbars):
 
-- **Top ring (`7D`)** — Weekly rolling quota remaining (`cyan → indigo` gradient)
-- **Bottom ring (`5H`)** — 5-hour rolling quota remaining (`blue → violet` gradient)
+- **Top ring (`7D`)** — Weekly rolling quota remaining
+- **Bottom ring (`5H`)** — 5-hour rolling quota remaining
 
 They are designed to look and feel like **two native minimalist apps pinned directly to the top of your taskbar** — no heavy card frame, no Alt+Tab clutter, zero focus stealing, and dynamic color + percentage updates powered by the official `agy usage --output-format json` CLI command.
 
@@ -31,15 +31,16 @@ They are designed to look and feel like **two native minimalist apps pinned dire
 - **Dual Standalone Taskbar Rings** — Two independent frameless circular badges (`7D` on top, `5H` below) centered automatically on vertical Windows taskbars (`Shell_TrayWnd`), with full DPI awareness (100% / 125% / 150% / 200%).
 - **Live Dynamic Tray Icon** — Round Antigravity-inspired icon rendered in real time with the current percentage (`5H` quota) and matching progress arc.
 - **Health-Aware Color Gradients**
-  - Healthy (`> 30%` remaining): `7D` cyan → indigo (`#38BDF8 → #6366F1`) | `5H` blue → violet (`#60A5FA → #C084FC`)
-  - Warning (`16–30%` remaining): amber (`#FCD34D → #F59E0B`)
-  - Critical (`≤ 15%` remaining): coral red (`#FB7185 → #E11D48`)
+  - Green (`> 60%` remaining): emerald green (`#34D399 → #10B981`)
+  - Yellow (`41–60%` remaining): bright yellow (`#FDE047 → #EAB308`)
+  - Orange (`21–40%` remaining): vivid orange (`#FB923C → #EA580C`)
+  - Red (`≤ 20%` remaining): red (`#F87171 → #DC2626`)
 - **Rich Hover Tooltip Cards** — Displays model group, remaining & used percentages, slim visual progress bar, exact reset countdown (`4d 16h`, `2h 36m`), and last refresh timestamp.
 - **Official Data Source Only** — Polls `agy.exe usage --output-format json` in a hidden background process (`CreateNoWindow = true`, 15 s timeout). No scraping, no undocumented endpoints, no credential handling.
 - **Instant Click-to-Refresh** — Left-click either ring icon to trigger an immediate refresh with a subtle pulse animation.
 - **Shift+Drag Repositioning** — Hold `Shift` and drag either icon independently anywhere on screen (or disable *Dokitud taskbarile* in the tray menu). Positions persist automatically.
 - **Click-Through Mode** — Optional Win32 `WS_EX_TRANSPARENT` pass-through so mouse clicks go straight through the icons to windows underneath.
-- **Single-File Portable Executable** — Published with `PublishSingleFile=true` so you can copy `antigravity-quota-tracker.exe` anywhere (e.g., Desktop or Startup folder) without missing `.dll` errors.
+- **Single-File Portable Executable** — Published as `AQT.exe` with `PublishSingleFile=true` so you can copy it anywhere (e.g., Desktop or Startup folder) without missing `.dll` errors.
 - **Auto-Start with Windows** — One-click toggle in the tray menu backed by `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run`.
 
 ---
@@ -72,7 +73,7 @@ flowchart LR
 
 ### 1. Run the Standalone Executable
 
-Download or build `antigravity-quota-tracker.exe` and double-click it. Because it is published as a **single-file executable**, it runs cleanly from any folder (including your Desktop).
+Download or build `AQT.exe` (Antigravity Quota Tracker) and double-click it. Because it is published as a **single-file executable**, it runs cleanly from any folder (including your Desktop).
 
 ### 2. Build from Source
 
@@ -84,7 +85,7 @@ cd antigravity-quota-tracker
 dotnet build src/antigravity-quota-tracker.csproj -c Release
 
 # Step 2: (Optional) Regenerate the multi-resolution round logo icon (78% preview)
-./src/bin/Release/net8.0-windows/antigravity-quota-tracker.exe --generate-icon Assets/app.ico 78
+./src/bin/Release/net8.0-windows/AQT.exe --generate-icon Assets/app.ico 78
 
 # Step 3: Publish portable single-file executable (~300 KB)
 dotnet publish src/antigravity-quota-tracker.csproj `
@@ -95,7 +96,7 @@ dotnet publish src/antigravity-quota-tracker.csproj `
   -o dist
 ```
 
-The ready-to-run binary is written to `dist/antigravity-quota-tracker.exe`.
+The ready-to-run binary is written to `dist/AQT.exe`.
 
 > **Tip:** To bundle the entire .NET runtime so it runs on machines without .NET 8 installed, pass `--self-contained true` instead.
 
@@ -177,7 +178,7 @@ antigravity-quota-tracker/
 ## Troubleshooting
 
 - **App doesn't start when copied to Desktop**
-  - Always use the single-file published executable (`dist/antigravity-quota-tracker.exe`), **not** the raw multi-file build output from `bin/Release/net8.0-windows/`. Copying only the raw `.exe` without its `.dll` will fail with *"The application to execute does not exist"*.
+  - Always use the single-file published executable (`dist/AQT.exe`), **not** the raw multi-file build output from `bin/Release/net8.0-windows/`. Copying only the raw `.exe` without its `.dll` will fail with *"The application to execute does not exist"*.
 - **Icons show `--`**
   - Verify `agy usage --output-format json` works in your terminal and that you are logged in (`agy login`).
   - Check `%APPDATA%\antigravity-quota-tracker\error.log` for any runtime diagnostics.

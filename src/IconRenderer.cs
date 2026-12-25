@@ -22,14 +22,14 @@ namespace AntigravityQuotaTracker
 
         public static (Color start, Color end) GetGradientColors(int remainingPercent, RingKind kind)
         {
-            if (remainingPercent <= 15)
-                return (Color.FromArgb(255, 251, 113, 133), Color.FromArgb(255, 225, 29, 72));   // Coral Red
-            if (remainingPercent <= 30)
-                return (Color.FromArgb(255, 252, 211, 77), Color.FromArgb(255, 245, 158, 11));   // Amber
+            if (remainingPercent <= 20)
+                return (Color.FromArgb(255, 248, 113, 113), Color.FromArgb(255, 220, 38, 38));   // Red (≤ 20%)
+            if (remainingPercent <= 40)
+                return (Color.FromArgb(255, 251, 146, 60), Color.FromArgb(255, 234, 88, 12));    // Orange (21–40%)
+            if (remainingPercent <= 60)
+                return (Color.FromArgb(255, 253, 224, 71), Color.FromArgb(255, 234, 179, 8));    // Yellow (41–60%)
 
-            return kind == RingKind.Weekly
-                ? (Color.FromArgb(255, 56, 189, 248), Color.FromArgb(255, 99, 102, 241))         // Cyan -> Indigo (7D)
-                : (Color.FromArgb(255, 96, 165, 250), Color.FromArgb(255, 192, 132, 252));       // Blue -> Violet (5H)
+            return (Color.FromArgb(255, 52, 211, 153), Color.FromArgb(255, 16, 185, 129));       // Green (> 60%)
         }
 
         public static Icon CreateTrayIcon(int displayPercent, int remainingPercentForColor, RingKind kind = RingKind.FiveHour, int size = 64)
