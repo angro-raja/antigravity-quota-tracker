@@ -1,0 +1,192 @@
+<div align="center">
+
+<img src="Assets/logo.png" alt="antigravity-quota-tracker logo" width="112" height="112" />
+
+# antigravity-quota-tracker
+
+**A minimalist, native Windows system-tray & taskbar quota tracker for Google Antigravity's 7-day (`7D`) and 5-hour (`5H`) usage limits.**
+
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6?style=flat-square&logo=windows)](https://microsoft.com/windows)
+[![.NET](https://img.shields.io/badge/.NET-8.0%20WPF-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
+[![Output](https://img.shields.io/badge/Single--File%20Exe-~300%20KB-38BDF8?style=flat-square)](https://github.com/angro-raja/antigravity-quota-tracker/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-8B5CF6?style=flat-square)](LICENSE)
+
+</div>
+
+---
+
+## Overview
+
+`antigravity-quota-tracker` runs quietly in the Windows system tray and renders **two standalone, circular progress-ring icon widgets** pinned at the top of your vertical taskbar (or top-left corner of the screen on horizontal taskbars):
+
+- **Top ring (`7D`)** — Weekly rolling quota remaining (`cyan → indigo` gradient)
+- **Bottom ring (`5H`)** — 5-hour rolling quota remaining (`blue → violet` gradient)
+
+They are designed to look and feel like **two native minimalist apps pinned directly to the top of your taskbar** — no heavy card frame, no Alt+Tab clutter, zero focus stealing, and dynamic color + percentage updates powered by the official `agy usage --output-format json` CLI command.
+
+---
+
+## Key Features
+
+- **Dual Standalone Taskbar Rings** — Two independent frameless circular badges (`7D` on top, `5H` below) centered automatically on vertical Windows taskbars (`Shell_TrayWnd`), with full DPI awareness (100% / 125% / 150% / 200%).
+- **Live Dynamic Tray Icon** — Round Antigravity-inspired icon rendered in real time with the current percentage (`5H` quota) and matching progress arc.
+- **Health-Aware Color Gradients**
+  - Healthy (`> 30%` remaining): `7D` cyan → indigo (`#38BDF8 → #6366F1`) | `5H` blue → violet (`#60A5FA → #C084FC`)
+  - Warning (`16–30%` remaining): amber (`#FCD34D → #F59E0B`)
+  - Critical (`≤ 15%` remaining): coral red (`#FB7185 → #E11D48`)
+- **Rich Hover Tooltip Cards** — Displays model group, remaining & used percentages, slim visual progress bar, exact reset countdown (`4d 16h`, `2h 36m`), and last refresh timestamp.
+- **Official Data Source Only** — Polls `agy.exe usage --output-format json` in a hidden background process (`CreateNoWindow = true`, 15 s timeout). No scraping, no undocumented endpoints, no credential handling.
+- **Instant Click-to-Refresh** — Left-click either ring icon to trigger an immediate refresh with a subtle pulse animation.
+- **Shift+Drag Repositioning** — Hold `Shift` and drag either icon independently anywhere on screen (or disable *Dokitud taskbarile* in the tray menu). Positions persist automatically.
+- **Click-Through Mode** — Optional Win32 `WS_EX_TRANSPARENT` pass-through so mouse clicks go straight through the icons to windows underneath.
+- **Single-File Portable Executable** — Published with `PublishSingleFile=true` so you can copy `antigravity-quota-tracker.exe` anywhere (e.g., Desktop or Startup folder) without missing `.dll` errors.
+- **Auto-Start with Windows** — One-click toggle in the tray menu backed by `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run`.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    CLI["agy.exe usage --output-format json"] -->|"stdout JSON (hidden process)"| QS["QuotaService"]
+    QS -->|"QuotaSnapshot (Groups / Buckets)"| APP["App Orchestrator"]
+    APP -->|"7D Bucket"| W1["RingWidgetWindow (Weekly)"]
+    APP -->|"5H Bucket"| W2["RingWidgetWindow (5-Hour)"]
+    APP -->|"Live Tray Icon + Menu"| TM["TrayManager (NotifyIcon)"]
+    TB["TaskbarHelper (Shell_TrayWnd + DPI)"] -->|"Exact DIP coords"| W1
+    TB -->|"Exact DIP coords"| W2
+    CFG["AppSettings (%APPDATA%)"] <--> APP
+```
+
+---
+
+## Requirements
+
+- **Windows 10 or 11** (64-bit)
+- **.NET 8 Desktop Runtime** (installed by default if you have the .NET 8 SDK; or build with `--self-contained true` to bundle it)
+- **Google Antigravity CLI (`agy.exe`)** installed and signed in (`agy login`), accessible via `PATH` or `%LOCALAPPDATA%\Microsoft\WinGet\Links\agy.exe`
+
+---
+
+## Quick Start
+
+### 1. Run the Standalone Executable
+
+Download or build `antigravity-quota-tracker.exe` and double-click it. Because it is published as a **single-file executable**, it runs cleanly from any folder (including your Desktop).
+
+### 2. Build from Source
+
+```powershell
+git clone https://github.com/angro-raja/antigravity-quota-tracker.git
+cd antigravity-quota-tracker
+
+# Step 1: Initial build
+dotnet build src/antigravity-quota-tracker.csproj -c Release
+
+# Step 2: (Optional) Regenerate the multi-resolution round logo icon (78% preview)
+./src/bin/Release/net8.0-windows/antigravity-quota-tracker.exe --generate-icon Assets/app.ico 78
+
+# Step 3: Publish portable single-file executable (~300 KB)
+dotnet publish src/antigravity-quota-tracker.csproj `
+  -c Release `
+  -r win-x64 `
+  --self-contained false `
+  -p:PublishSingleFile=true `
+  -o dist
+```
+
+The ready-to-run binary is written to `dist/antigravity-quota-tracker.exe`.
+
+> **Tip:** To bundle the entire .NET runtime so it runs on machines without .NET 8 installed, pass `--self-contained true` instead.
+
+---
+
+## Controls & Tray Menu
+
+| Action | Result |
+| --- | --- |
+| **Hover** over `7D` or `5H` ring | Shows detailed tooltip card with progress bar & reset time |
+| **Left-click** either ring | Triggers an immediate quota refresh (with subtle pulse) |
+| **Right-click** either ring or tray icon | Opens the context menu |
+| **Shift + Drag** either ring | Unlocks & moves that ring anywhere on screen |
+| **Left-click** tray icon | Toggles visibility of both ring widgets |
+
+### Context Menu Items (Estonian UI)
+
+| Menu Item | Description |
+| --- | --- |
+| `Uuenda kohe` | Force immediate refresh from `agy usage` |
+| `Mudeligrupp` | Switch active group (e.g., `Gemini Models`, `Claude and GPT models`) |
+| `Näita kasutatud % (mitte alles %)` | Toggle between **Remaining %** (default) and **Used %** |
+| `Näita taskbar-vidinaid (7D + 5H)` | Show or hide both floating circular rings |
+| `Dokitud taskbarile (automaatne asukoht)` | Auto-center on the vertical taskbar (or top-left fallback) |
+| `Kompaktne suurus` | Switch between standard (`38 DIP`) and compact (`32 DIP`) ring icons |
+| `Läbiklikitav režiim (Click-through)` | Pass mouse clicks through the widgets (`WS_EX_TRANSPARENT`) |
+| `Käivita Windowsiga` | Add/remove auto-start entry in Windows registry |
+| `Välju` | Cleanly dispose tray icon, close widgets, and exit |
+
+---
+
+## Configuration
+
+Settings are persisted automatically to:
+
+```text
+%APPDATA%\antigravity-quota-tracker\settings.json
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `SelectedGroupName` | `string` | `"Gemini Models"` | Active model quota group |
+| `ShowUsedPercent` | `bool` | `false` | `false` = remaining %, `true` = used % |
+| `DockToTaskbar` | `bool` | `true` | Auto-dock icons to the top of vertical taskbar |
+| `ShowWidgets` | `bool` | `true` | Show floating `7D` & `5H` icons on launch |
+| `ClickThrough` | `bool` | `false` | Enable mouse click-through mode |
+| `CompactMode` | `bool` | `false` | `true` = `32 DIP` rings, `false` = `38 DIP` rings |
+| `PollIntervalSeconds` | `int` | `60` | Background polling interval (minimum `15`) |
+| `TopOffset` | `double` | `10` | Top margin in DIPs when docked to taskbar |
+| `IconGap` | `double` | `8` | Vertical gap in DIPs between `7D` and `5H` icons |
+| `Opacity` | `double` | `1.0` | Window opacity (`0.1`–`1.0`) |
+
+---
+
+## Project Structure
+
+```text
+antigravity-quota-tracker/
+├── Assets/
+│   ├── app.ico                          # Multi-resolution (16–256px) round logo icon
+│   └── logo.png                         # README preview image
+├── src/
+│   ├── antigravity-quota-tracker.csproj # .NET 8 WPF + WinForms project (single-file ready)
+│   ├── App.xaml / App.xaml.cs           # Lifecycle, polling loop, dual widgets, error logger
+│   ├── RingWidgetWindow.xaml / .cs      # Standalone circular ring icon window & tooltip card
+│   ├── TrayManager.cs                   # System tray NotifyIcon, dynamic icon & menu
+│   ├── IconRenderer.cs                  # GDI+ vector renderer for round logo & tray icons
+│   ├── TaskbarHelper.cs                 # Shell_TrayWnd detection & DPI-aware positioning
+│   ├── QuotaService.cs                  # Hidden agy.exe usage --output-format json client
+│   ├── AutoStartHelper.cs               # HKCU Run registry helper
+│   └── Models.cs                        # Data models & JSON settings persistence
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+
+---
+
+## Troubleshooting
+
+- **App doesn't start when copied to Desktop**
+  - Always use the single-file published executable (`dist/antigravity-quota-tracker.exe`), **not** the raw multi-file build output from `bin/Release/net8.0-windows/`. Copying only the raw `.exe` without its `.dll` will fail with *"The application to execute does not exist"*.
+- **Icons show `--`**
+  - Verify `agy usage --output-format json` works in your terminal and that you are logged in (`agy login`).
+  - Check `%APPDATA%\antigravity-quota-tracker\error.log` for any runtime diagnostics.
+- **Icons aren't visible on the taskbar**
+  - Right-click the tray icon and ensure `Näita taskbar-vidinaid (7D + 5H)` and `Dokitud taskbarile` are both checked.
+  - Note: on Windows, some full-screen exclusive apps may temporarily draw over topmost overlay windows.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

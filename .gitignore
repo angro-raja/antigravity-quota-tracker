@@ -1,0 +1,18 @@
+# Build outputs
+bin/
+obj/
+dist/
+*.pdb
+*.user
+*.suo
+
+# Runtime / local state
+settings.json
+error.log
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
