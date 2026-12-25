@@ -39,9 +39,11 @@ Or simply download **[AQT.exe (Latest Release)](https://github.com/angro-raja/an
 
 **No settings. No configuration. Just run it.**
 
-- **Top ring (`7D`)** — Weekly Gemini quota remaining
-- **Bottom ring (`5H`)** — 5-hour Gemini quota remaining
-- Auto-docks at the top of a **vertical taskbar** (or top-left corner on horizontal taskbars) with full DPI awareness
+- **Top / Left ring (`7D`)** — Weekly Gemini quota remaining
+- **Bottom / Right ring (`5H`)** — 5-hour Gemini quota remaining
+- **Smart taskbar docking** — Auto-docks at the bottom of a **vertical taskbar's app area** (right above the system tray and bottom taskbar widgets, avoiding StartIsBack / StartAllBack Start buttons and pinned app icons) or bottom-right corner above horizontal taskbars, with full DPI awareness
+- **Two layout modes** — Switch anytime between **Stacked** (`38×38` vertical rings, `7D` over `5H`) and **Side-by-side** (`30×30` compact horizontal rings, `7D | 5H`)
+- **Lockable & freely draggable** — Locked in place by default (`Lock icons`) to prevent accidental movement; unlock to drag both rings anywhere on screen with persistent position saving
 - Updates automatically every **60 seconds** using the official `agy usage --output-format json` CLI command
 - Color changes automatically by remaining quota:
   - **Dark Green** (`> 60%`): `#16A34A → #15803D`
@@ -58,7 +60,8 @@ Or simply download **[AQT.exe (Latest Release)](https://github.com/angro-raja/an
 | --- | --- |
 | **Hover** over `7D` or `5H` ring | Shows detailed tooltip with progress bar & reset time |
 | **Left-click** either ring | Instant refresh (with subtle pulse) |
-| **Right-click** ring or tray icon | Opens menu: `Refresh now` / `Exit` |
+| **Drag** either ring *(when unlocked)* | Move both rings freely and save custom screen position |
+| **Right-click** ring or tray icon | Opens menu: `Lock icons` / `Layout: Stacked` or `Side-by-side` / `Dock to taskbar` / `Refresh now` / `Exit` |
 
 ---
 
