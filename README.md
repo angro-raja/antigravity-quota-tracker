@@ -56,15 +56,22 @@ They are designed to look and feel like **two native minimalist apps pinned dire
 ## Architecture
 
 ```mermaid
-flowchart LR
-    CLI["agy.exe usage --output-format json"] -->|"stdout JSON (hidden process)"| QS["QuotaService"]
-    QS -->|"QuotaSnapshot (Groups / Buckets)"| APP["App Orchestrator"]
-    APP -->|"7D Bucket"| W1["RingWidgetWindow (Weekly)"]
-    APP -->|"5H Bucket"| W2["RingWidgetWindow (5-Hour)"]
-    APP -->|"Live Tray Icon + Menu"| TM["TrayManager (NotifyIcon)"]
+flowchart TD
+    CLI["agy.exe usage --output-format json"] -->|"stdout JSON (hidden)"| QS["QuotaService"]
+    QS -->|"QuotaSnapshot"| APP["App Orchestrator"]
+    CFG["AppSettings (%APPDATA%)"] <--> APP
     TB["TaskbarHelper (Shell_TrayWnd + DPI)"] -->|"Exact DIP coords"| W1
     TB -->|"Exact DIP coords"| W2
-    CFG["AppSettings (%APPDATA%)"] <--> APP
+
+    subgraph UI["Desktop & System Tray"]
+        W1["RingWidgetWindow (7D)"]
+        W2["RingWidgetWindow (5H)"]
+        TM["TrayManager (NotifyIcon)"]
+    end
+
+    APP -->|"7D Bucket"| W1
+    APP -->|"5H Bucket"| W2
+    APP -->|"Menu + Tooltip"| TM
 ```
 
 ---
