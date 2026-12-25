@@ -82,21 +82,27 @@ namespace AntigravityQuotaTracker
             _pollTimer.Tick += async (_, _) => await RefreshQuotaAsync();
             _pollTimer.Start();
 
-            // Gently keep both icons floating above the taskbar without stealing focus
+            // Fast lightweight Z-order guard: only re-asserts topmost when the taskbar jumps above us
+            // (eliminates flicker when clicking apps on the startbar/taskbar)
             _topmostTimer = new DispatcherTimer
             {
-                Interval = TimeSpan.FromSeconds(2)
+                Interval = TimeSpan.FromMilliseconds(120)
             };
+            int tickCount = 0;
             _topmostTimer.Tick += (_, _) =>
             {
-                if (_settings.ShowWidgets)
-                {
-                    if (_settings.DockToTaskbar)
-                        ApplyPositions();
+                if (!_settings.ShowWidgets) return;
 
+                tickCount++;
+                // Check taskbar position occasionally (every ~2s) without unnecessary repaints
+                if (_settings.DockToTaskbar && tickCount % 16 == 0)
+                    ApplyPositions();
+
+                if (_weeklyWindow.IsBehindTaskbar())
                     _weeklyWindow.EnsureTopmost();
+
+                if (_fiveHourWindow.IsBehindTaskbar())
                     _fiveHourWindow.EnsureTopmost();
-                }
             };
             _topmostTimer.Start();
 

@@ -31,10 +31,10 @@ They are designed to look and feel like **two native minimalist apps pinned dire
 - **Dual Standalone Taskbar Rings** — Two independent frameless circular badges (`7D` on top, `5H` below) centered automatically on vertical Windows taskbars (`Shell_TrayWnd`), with full DPI awareness (100% / 125% / 150% / 200%).
 - **Live Dynamic Tray Icon** — Round Antigravity-inspired icon rendered in real time with the current percentage (`5H` quota) and matching progress arc.
 - **Health-Aware Color Gradients**
-  - Green (`> 60%` remaining): emerald green (`#34D399 → #10B981`)
-  - Yellow (`41–60%` remaining): bright yellow (`#FDE047 → #EAB308`)
-  - Orange (`21–40%` remaining): vivid orange (`#FB923C → #EA580C`)
-  - Red (`≤ 20%` remaining): red (`#F87171 → #DC2626`)
+  - Dark Green (`> 60%` remaining): `#16A34A → #15803D`
+  - Dark Yellow (`41–60%` remaining): `#CA8A04 → #A16207`
+  - Dark Orange (`21–40%` remaining): `#EA580C → #C2410C`
+  - Dark Red (`≤ 20%` remaining): `#DC2626 → #991B1B`
 - **Rich Hover Tooltip Cards** — Displays model group, remaining & used percentages, slim visual progress bar, exact reset countdown (`4d 16h`, `2h 36m`), and last refresh timestamp.
 - **Official Data Source Only** — Polls `agy.exe usage --output-format json` in a hidden background process (`CreateNoWindow = true`, 15 s timeout). No scraping, no undocumented endpoints, no credential handling.
 - **Instant Click-to-Refresh** — Left-click either ring icon to trigger an immediate refresh with a subtle pulse animation.

@@ -14,11 +14,26 @@ namespace AntigravityQuotaTracker
         private const int WS_EX_TRANSPARENT = 0x00000020;
         private const int WS_EX_TOOLWINDOW = 0x00000080;
         private const int WS_EX_NOACTIVATE = 0x08000000;
+        private const int WM_WINDOWPOSCHANGING = 0x0046;
+        private const int GW_HWNDPREV = 3;
 
         private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
         private const uint SWP_NOSIZE = 0x0001;
         private const uint SWP_NOMOVE = 0x0002;
         private const uint SWP_NOACTIVATE = 0x0010;
+        private const uint SWP_NOZORDER = 0x0004;
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct WINDOWPOS
+        {
+            public IntPtr hwnd;
+            public IntPtr hwndInsertAfter;
+            public int x;
+            public int y;
+            public int cx;
+            public int cy;
+            public uint flags;
+        }
 
         [DllImport("user32.dll")]
         private static extern int GetWindowLong(IntPtr hwnd, int index);
@@ -27,12 +42,19 @@ namespace AntigravityQuotaTracker
         private static extern int SetWindowLong(IntPtr hwnd, int index, int newStyle);
 
         [DllImport("user32.dll")]
+        private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+        [DllImport("user32.dll")]
         private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr FindWindow(string lpClassName, string? lpWindowName);
 
         private readonly RingKind _kind;
         private readonly AppSettings _settings;
         private bool _dragged;
         private Point _mouseDownPos;
+        private HwndSource? _hwndSource;
 
         public event Action? ContextMenuRequested;
         public event Action? RefreshRequested;
@@ -55,8 +77,48 @@ namespace AntigravityQuotaTracker
             SourceInitialized += (_, _) =>
             {
                 ApplyWindowStyles();
+                var hwnd = new WindowInteropHelper(this).Handle;
+                if (hwnd != IntPtr.Zero)
+                {
+                    _hwndSource = HwndSource.FromHwnd(hwnd);
+                    _hwndSource?.AddHook(WndProc);
+                }
                 EnsureTopmost();
             };
+
+            Closed += (_, _) => _hwndSource?.RemoveHook(WndProc);
+        }
+
+        private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == WM_WINDOWPOSCHANGING && lParam != IntPtr.Zero)
+            {
+                var wp = Marshal.PtrToStructure<WINDOWPOS>(lParam);
+                // Prevent Windows from demoting our widget beneath the taskbar or normal windows
+                wp.flags &= ~SWP_NOZORDER;
+                wp.hwndInsertAfter = HWND_TOPMOST;
+                Marshal.StructureToPtr(wp, lParam, fDeleteOld: false);
+            }
+            return IntPtr.Zero;
+        }
+
+        public bool IsBehindTaskbar()
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+            var tbHwnd = FindWindow("Shell_TrayWnd", null);
+            if (hwnd == IntPtr.Zero || tbHwnd == IntPtr.Zero) return false;
+
+            // Walk upward in Z-order: if we encounter Shell_TrayWnd above us, we need to re-assert topmost
+            IntPtr cur = GetWindow(hwnd, GW_HWNDPREV);
+            int guard = 0;
+            while (cur != IntPtr.Zero && guard < 200)
+            {
+                if (cur == tbHwnd)
+                    return true;
+                cur = GetWindow(cur, GW_HWNDPREV);
+                guard++;
+            }
+            return false;
         }
 
         public void ApplyWindowStyles()
