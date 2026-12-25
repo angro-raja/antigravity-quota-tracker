@@ -86,23 +86,26 @@ flowchart TD
 
 ## Quick Start
 
-### 1. Run the Standalone Executable
+### Option 1 — Direct Download (Easiest)
 
-Download or build `AQT.exe` (Antigravity Quota Tracker) and double-click it. Because it is published as a **single-file executable**, it runs cleanly from any folder (including your Desktop).
+1. Download **[AQT.exe (Latest Release)](https://github.com/angro-raja/antigravity-quota-tracker/releases/latest/download/AQT.exe)**.
+2. Double-click `AQT.exe` to start (it works from any folder — Desktop, Documents, etc.).
 
-### 2. Build from Source
+### Option 2 — One-Line PowerShell Install
+
+Downloads the latest `AQT.exe` to `%LOCALAPPDATA%\Programs\AQT\`, unblocks it, and launches it:
+
+```powershell
+$dir = "$env:LOCALAPPDATA\Programs\AQT"; New-Item -ItemType Directory -Force $dir | Out-Null; Invoke-WebRequest "https://github.com/angro-raja/antigravity-quota-tracker/releases/latest/download/AQT.exe" -OutFile "$dir\AQT.exe"; Unblock-File "$dir\AQT.exe"; Start-Process "$dir\AQT.exe"
+```
+
+<details>
+<summary><b>Build from Source (Developers)</b></summary>
 
 ```powershell
 git clone https://github.com/angro-raja/antigravity-quota-tracker.git
 cd antigravity-quota-tracker
 
-# Step 1: Initial build
-dotnet build src/antigravity-quota-tracker.csproj -c Release
-
-# Step 2: (Optional) Regenerate the multi-resolution round logo icon (78% preview)
-./src/bin/Release/net8.0-windows/AQT.exe --generate-icon Assets/app.ico 78
-
-# Step 3: Publish portable single-file executable (~300 KB)
 dotnet publish src/antigravity-quota-tracker.csproj `
   -c Release `
   -r win-x64 `
@@ -111,9 +114,9 @@ dotnet publish src/antigravity-quota-tracker.csproj `
   -o dist
 ```
 
-The ready-to-run binary is written to `dist/AQT.exe`.
+Output binary: `dist/AQT.exe`. Add `--self-contained true` to bundle the .NET 8 runtime.
 
-> **Tip:** To bundle the entire .NET runtime so it runs on machines without .NET 8 installed, pass `--self-contained true` instead.
+</details>
 
 ---
 
