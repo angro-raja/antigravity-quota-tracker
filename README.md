@@ -185,6 +185,16 @@ antigravity-quota-tracker/
 
 ## Troubleshooting
 
+- **"Windows protected your PC" (SmartScreen warning)**
+  - Because `AQT.exe` is an unsigned open-source executable downloaded from GitHub, Windows Defender SmartScreen displays *Unknown publisher* on first run. GitHub cannot be added as a Windows Trusted Publisher directly — SmartScreen requires an **Authenticode code-signing certificate** (e.g., [SignPath.io](https://signpath.io) free for open-source projects, or Azure Trusted Signing) or accumulated download reputation.
+  - **Verify integrity** using the `AQT.exe.sha256` checksum attached to each release:
+    ```powershell
+    Get-FileHash .\AQT.exe -Algorithm SHA256
+    ```
+  - **Safe ways to run it:**
+    - Click **More info → Run anyway** on the SmartScreen prompt after verifying the hash.
+    - Or run `Unblock-File .\AQT.exe` in PowerShell to remove the browser download marker.
+    - Or build it locally from source (`dotnet publish` below), which never triggers SmartScreen.
 - **App doesn't start when copied to Desktop**
   - Always use the single-file published executable (`dist/AQT.exe`), **not** the raw multi-file build output from `bin/Release/net8.0-windows/`. Copying only the raw `.exe` without its `.dll` will fail with *"The application to execute does not exist"*.
 - **Icons show `--`**

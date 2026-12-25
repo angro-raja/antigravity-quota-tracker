@@ -10,8 +10,13 @@
     <AssemblyName>AQT</AssemblyName>
     <RootNamespace>AntigravityQuotaTracker</RootNamespace>
     <Product>Antigravity Quota Tracker (AQT)</Product>
+    <Company>Angro Raja</Company>
+    <Authors>Angro Raja</Authors>
+    <Copyright>Copyright © 2026 Angro Raja</Copyright>
+    <RepositoryUrl>https://github.com/angro-raja/antigravity-quota-tracker</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/angro-raja/antigravity-quota-tracker</PackageProjectUrl>
     <Description>Minimalist Windows taskbar and system tray quota tracker for Google Antigravity (7-day and 5-hour limits).</Description>
-    <Version>2.4.0</Version>
+    <Version>2.4.1</Version>
     <ApplicationIcon Condition="Exists('..\Assets\app.ico')">..\Assets\app.ico</ApplicationIcon>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
