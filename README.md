@@ -48,13 +48,7 @@ Stop-Process -Name AQT -ErrorAction SilentlyContinue; Remove-Item "$env:LOCALAPP
 - **Top ring (`7D`)** — Weekly Gemini quota remaining
 - **Bottom ring (`5H`)** — 5-hour Gemini quota remaining
 - Auto-docks at the top of a **vertical taskbar** (or top-left corner on horizontal taskbars) with full DPI awareness
-- Updates automatically every **60 seconds** using the official `agy usage --output-format json` CLI command
-- Color changes automatically by remaining quota:
-  - **Dark Green** (`> 60%`): `#16A34A → #15803D`
-  - **Dark Yellow** (`41–60%`): `#CA8A04 → #A16207`
-  - **Dark Orange** (`21–40%`): `#EA580C → #C2410C`
-  - **Dark Red** (`≤ 20%`): `#DC2626 → #991B1B`
-- System tray icon is a minimal, text-free Double Orbit emblem (teal/sky + emerald/amber + center dot) — never shows usage and stays sharp at 16px
+- Updates automatically every **60 seconds** using the official `agy usage --output-format json` CLI command (**0 tokens / 0 quota used** — read-only metadata query)
 
 ---
 
