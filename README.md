@@ -39,18 +39,16 @@ Or simply download **[AQT.exe (Latest Release)](https://github.com/angro-raja/an
 
 **No settings. No configuration. Just run it.**
 
-- **Top / Left ring (`7D`)** — Weekly Gemini quota remaining
-- **Bottom / Right ring (`5H`)** — 5-hour Gemini quota remaining
-- **Smart taskbar docking** — Auto-docks at the bottom of a **vertical taskbar's app area** (right above the system tray and bottom taskbar widgets, avoiding StartIsBack / StartAllBack Start buttons and pinned app icons) or bottom-right corner above horizontal taskbars, with full DPI awareness
-- **Two layout modes** — Switch anytime between **Stacked** (`38×38` vertical rings, `7D` over `5H`) and **Side-by-side** (`30×30` compact horizontal rings, `7D | 5H`)
-- **Lockable & freely draggable** — Locked in place by default (`Lock icons`) to prevent accidental movement; unlock to drag both rings anywhere on screen with persistent position saving
+- **Top ring (`7D`)** — Weekly Gemini quota remaining
+- **Bottom ring (`5H`)** — 5-hour Gemini quota remaining
+- Auto-docks at the top of a **vertical taskbar** (or top-left corner on horizontal taskbars) with full DPI awareness
 - Updates automatically every **60 seconds** using the official `agy usage --output-format json` CLI command
 - Color changes automatically by remaining quota:
   - **Dark Green** (`> 60%`): `#16A34A → #15803D`
   - **Dark Yellow** (`41–60%`): `#CA8A04 → #A16207`
   - **Dark Orange** (`21–40%`): `#EA580C → #C2410C`
   - **Dark Red** (`≤ 20%`): `#DC2626 → #991B1B`
-- System tray icon matches the `AQT.exe` Double Orbit Antigravity rainbow logo
+- System tray icon uses the original `AQT` Double Orbit gauge logo (teal/sky + emerald/amber palette)
 
 ---
 
@@ -60,8 +58,9 @@ Or simply download **[AQT.exe (Latest Release)](https://github.com/angro-raja/an
 | --- | --- |
 | **Hover** over `7D` or `5H` ring | Shows detailed tooltip with progress bar & reset time |
 | **Left-click** either ring | Instant refresh (with subtle pulse) |
-| **Drag** either ring *(when unlocked)* | Move both rings freely and save custom screen position |
-| **Right-click** ring or tray icon | Opens menu: `Lock icons` / `Layout: Stacked` or `Side-by-side` / `Dock to taskbar` / `Refresh now` / `Exit` |
+| **Alt + Drag** either ring | Move that ring anywhere on screen (position is remembered) |
+| **Right-click** ring or tray icon | Opens menu: `Refresh now` / `Reset position` / `Exit` |
+| **`Reset position`** | Snaps both rings back to the top-left of the screen / taskbar |
 
 ---
 
@@ -124,6 +123,8 @@ dotnet publish src/antigravity-quota-tracker.csproj `
 
 </details>
 
-## License
+## License & Disclaimer
 
 Released under the [MIT License](LICENSE).
+
+> **Disclaimer:** `antigravity-quota-tracker` (`AQT`) is an independent, unofficial community tool and is not affiliated with, endorsed by, or sponsored by Google. Its logo and color palette are original designs created for this project.

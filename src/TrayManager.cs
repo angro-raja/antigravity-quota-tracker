@@ -9,19 +9,13 @@ namespace AntigravityQuotaTracker
         private readonly NotifyIcon _notifyIcon;
         private readonly ContextMenuStrip _menu;
         private readonly ToolStripMenuItem _statusItem;
-        private readonly ToolStripMenuItem _lockIconsItem;
-        private readonly ToolStripMenuItem _stackedItem;
-        private readonly ToolStripMenuItem _sideBySideItem;
-        private readonly ToolStripMenuItem _resetPositionItem;
         private readonly Icon _trayIcon;
 
         public event Action? RefreshRequested;
-        public event Action? ExitRequested;
-        public event Action? LockToggled;
-        public event Action<RingLayoutMode>? LayoutChangeRequested;
         public event Action? ResetPositionRequested;
+        public event Action? ExitRequested;
 
-        public TrayManager(RingLayoutMode initialLayout, bool isCustomPosition, bool isLocked)
+        public TrayManager()
         {
             _menu = new ContextMenuStrip();
 
@@ -29,35 +23,17 @@ namespace AntigravityQuotaTracker
             _menu.Items.Add(_statusItem);
             _menu.Items.Add(new ToolStripSeparator());
 
-            _lockIconsItem = new ToolStripMenuItem("Lock icons");
-            _lockIconsItem.Click += (_, _) => LockToggled?.Invoke();
-            _menu.Items.Add(_lockIconsItem);
-
-            _menu.Items.Add(new ToolStripSeparator());
-
-            _stackedItem = new ToolStripMenuItem("Layout: Stacked (7D over 5H)");
-            _stackedItem.Click += (_, _) => LayoutChangeRequested?.Invoke(RingLayoutMode.Stacked);
-            _menu.Items.Add(_stackedItem);
-
-            _sideBySideItem = new ToolStripMenuItem("Layout: Side-by-side (7D | 5H)");
-            _sideBySideItem.Click += (_, _) => LayoutChangeRequested?.Invoke(RingLayoutMode.SideBySide);
-            _menu.Items.Add(_sideBySideItem);
-
-            _resetPositionItem = new ToolStripMenuItem("Dock to taskbar (reset position)");
-            _resetPositionItem.Click += (_, _) => ResetPositionRequested?.Invoke();
-            _menu.Items.Add(_resetPositionItem);
-
-            _menu.Items.Add(new ToolStripSeparator());
-
             var refreshItem = new ToolStripMenuItem("Refresh now");
             refreshItem.Click += (_, _) => RefreshRequested?.Invoke();
             _menu.Items.Add(refreshItem);
 
+            var resetItem = new ToolStripMenuItem("Reset position");
+            resetItem.Click += (_, _) => ResetPositionRequested?.Invoke();
+            _menu.Items.Add(resetItem);
+
             var exitItem = new ToolStripMenuItem("Exit");
             exitItem.Click += (_, _) => ExitRequested?.Invoke();
             _menu.Items.Add(exitItem);
-
-            UpdateSettingsState(initialLayout, isCustomPosition, isLocked);
 
             _trayIcon = IconRenderer.CreateAppTrayIcon(64);
 
@@ -68,16 +44,6 @@ namespace AntigravityQuotaTracker
                 ContextMenuStrip = _menu,
                 Visible = true
             };
-        }
-
-        public void UpdateSettingsState(RingLayoutMode mode, bool isCustomPosition, bool isLocked)
-        {
-            _lockIconsItem.Checked = isLocked;
-            _stackedItem.Checked = mode == RingLayoutMode.Stacked;
-            _sideBySideItem.Checked = mode == RingLayoutMode.SideBySide;
-            _resetPositionItem.Text = isCustomPosition
-                ? "Dock to taskbar (reset custom position)"
-                : "Dock to taskbar (auto-docked)";
         }
 
         public void ShowContextMenuAtCursor()

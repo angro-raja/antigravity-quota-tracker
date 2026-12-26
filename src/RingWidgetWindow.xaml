@@ -8,17 +8,15 @@
         ShowInTaskbar="False"
         ShowActivated="False"
         ResizeMode="NoResize"
-        Width="38"
-        Height="38"
+        Width="40"
+        Height="40"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         MouseEnter="Window_MouseEnter"
         MouseLeave="Window_MouseLeave"
         MouseLeftButtonDown="Window_MouseLeftButtonDown"
-        MouseMove="Window_MouseMove"
         MouseLeftButtonUp="Window_MouseLeftButtonUp"
-        MouseRightButtonUp="Window_MouseRightButtonUp"
-        LostMouseCapture="Window_LostMouseCapture">
+        MouseRightButtonUp="Window_MouseRightButtonUp">
 
     <Window.ToolTip>
         <ToolTip x:Name="CardTooltip"
@@ -31,7 +29,7 @@
                  Padding="12,10"
                  HasDropShadow="True"
                  FontFamily="Segoe UI">
-            <StackPanel Width="215">
+            <StackPanel Width="205">
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                     <Ellipse x:Name="TipAccentDot" Width="8" Height="8" Margin="0,0,7,0" Fill="#38BDF8" VerticalAlignment="Center"/>
                     <TextBlock x:Name="TipTitle" Text="7-Day Limit" FontSize="12" FontWeight="SemiBold" Foreground="#F8FAFC"/>
@@ -68,17 +66,6 @@
                 <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="0" Opacity="0.55"/>
             </Ellipse.Effect>
         </Ellipse>
-
-        <!-- Subtle Antigravity arch watermark inside circle -->
-        <Path x:Name="ArchWatermark"
-              Data="M 10,30 Q 20,10 30,30"
-              Stretch="Uniform"
-              Margin="9,12,9,9"
-              Stroke="#2A38BDF8"
-              StrokeThickness="2.4"
-              StrokeStartLineCap="Round"
-              StrokeEndLineCap="Round"
-              IsHitTestVisible="False"/>
 
         <!-- Outer subtle rim -->
         <Ellipse x:Name="OuterRim"

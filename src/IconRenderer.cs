@@ -190,8 +190,8 @@ namespace AntigravityQuotaTracker
         }
 
         /// <summary>
-        /// Renders the Double Orbit app logo with the exact Google Antigravity rainbow arch colors
-        /// (blue bottom legs, green left, yellow/orange top, red/coral right).
+        /// Renders an original Double Orbit gauge logo with the AQT monogram
+        /// (distinct slate/teal/sky/amber/emerald palette, free of Google trademark colors or arch marks).
         /// </summary>
         public static Bitmap RenderDoubleOrbitAppLogo(int size)
         {
@@ -200,156 +200,88 @@ namespace AntigravityQuotaTracker
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
             g.Clear(Color.Transparent);
 
             float pad = size * 0.03f;
             var circleRect = new RectangleF(pad, pad, size - pad * 2f, size - pad * 2f);
 
-            // 1. Deep obsidian circular badge matching Antigravity dark theme
+            // 1. Deep slate-navy circular badge
             using (var bgPath = new GraphicsPath())
             {
                 bgPath.AddEllipse(circleRect);
                 using var bgBrush = new PathGradientBrush(bgPath)
                 {
-                    CenterPoint = new PointF(size * 0.44f, size * 0.30f),
-                    CenterColor = Color.FromArgb(255, 32, 34, 42),
-                    SurroundColors = new[] { Color.FromArgb(255, 11, 12, 16) }
+                    CenterPoint = new PointF(size * 0.42f, size * 0.28f),
+                    CenterColor = Color.FromArgb(255, 28, 37, 54),
+                    SurroundColors = new[] { Color.FromArgb(255, 9, 12, 18) }
                 };
                 g.FillEllipse(bgBrush, circleRect);
             }
 
-            // Palette sampled from Google Antigravity icon
-            Color agBlue = Color.FromArgb(255, 56, 152, 255);    // #3898FF
-            Color agCyan = Color.FromArgb(255, 66, 185, 255);    // #42B9FF
-            Color agGreen = Color.FromArgb(255, 87, 200, 91);    // #57C85B
-            Color agYellow = Color.FromArgb(255, 251, 198, 45);  // #FBC62D
-            Color agOrange = Color.FromArgb(255, 255, 130, 56);  // #FF8238
-            Color agRed = Color.FromArgb(255, 240, 82, 82);      // #F05252
-            Color agViolet = Color.FromArgb(255, 132, 112, 255); // #8470FF
+            // Original telemetry gauge palette (teal, sky, emerald, amber)
+            Color teal = Color.FromArgb(255, 20, 184, 166);     // #14B8A6
+            Color sky = Color.FromArgb(255, 14, 165, 233);      // #0EA5E9
+            Color emerald = Color.FromArgb(255, 16, 185, 129);  // #10B981
+            Color amber = Color.FromArgb(255, 245, 158, 11);    // #F59E0B
 
-            // 2. Double Orbit concentric rings
-            float outerThick = Math.Max(2.2f, size * 0.055f);
+            // 2. Outer orbit ring (7D): Teal -> Sky
+            float outerThick = Math.Max(2.2f, size * 0.062f);
             float outerInset = size * 0.095f;
             var outerRect = new RectangleF(outerInset, outerInset, size - outerInset * 2f, size - outerInset * 2f);
 
-            float innerThick = Math.Max(2.0f, size * 0.052f);
-            float innerInset = size * 0.205f;
+            float innerThick = Math.Max(2.0f, size * 0.056f);
+            float innerInset = size * 0.21f;
             var innerRect = new RectangleF(innerInset, innerInset, size - innerInset * 2f, size - innerInset * 2f);
 
-            using (var trackPen1 = new Pen(Color.FromArgb(42, 148, 163, 184), outerThick))
+            using (var trackPen1 = new Pen(Color.FromArgb(46, 148, 163, 184), outerThick))
                 g.DrawEllipse(trackPen1, outerRect);
-            using (var trackPen2 = new Pen(Color.FromArgb(42, 148, 163, 184), innerThick))
+            using (var trackPen2 = new Pen(Color.FromArgb(46, 148, 163, 184), innerThick))
                 g.DrawEllipse(trackPen2, innerRect);
 
-            // Outer ring arc: Cyan -> Blue -> Green -> Yellow
             using (var outerBrush = new LinearGradientBrush(
                 new PointF(outerRect.Left, outerRect.Bottom),
                 new PointF(outerRect.Right, outerRect.Top),
-                agBlue, agYellow))
+                teal, sky))
             {
-                outerBrush.InterpolationColors = new ColorBlend
-                {
-                    Colors = new[] { agCyan, agBlue, agGreen, agYellow },
-                    Positions = new[] { 0f, 0.32f, 0.68f, 1f }
-                };
                 using var outerPen = new Pen(outerBrush, outerThick)
                 {
                     StartCap = LineCap.Round,
                     EndCap = LineCap.Round
                 };
-                g.DrawArc(outerPen, outerRect, -95f, 290f);
+                g.DrawArc(outerPen, outerRect, -90f, 285f);
             }
 
-            // Inner ring arc: Yellow -> Orange -> Red -> Violet -> Blue
+            // Inner orbit ring (5H): Emerald -> Amber
             using (var innerBrush = new LinearGradientBrush(
                 new PointF(innerRect.Left, innerRect.Top),
                 new PointF(innerRect.Right, innerRect.Bottom),
-                agOrange, agBlue))
+                emerald, amber))
             {
-                innerBrush.InterpolationColors = new ColorBlend
-                {
-                    Colors = new[] { agYellow, agOrange, agRed, agViolet, agBlue },
-                    Positions = new[] { 0f, 0.25f, 0.55f, 0.80f, 1f }
-                };
                 using var innerPen = new Pen(innerBrush, innerThick)
                 {
                     StartCap = LineCap.Round,
                     EndCap = LineCap.Round
                 };
-                g.DrawArc(innerPen, innerRect, -65f, 260f);
+                g.DrawArc(innerPen, innerRect, -90f, 235f);
             }
 
-            // 3. Center Google Antigravity rainbow arch (smooth multi-segment bezier stroke)
-            float xL = size * 0.355f;
-            float xR = size * 0.645f;
-            float xC = size * 0.50f;
-            float yBot = size * 0.635f;
-            float yTop = size * 0.345f;
-
-            using var archPath = new GraphicsPath();
-            // Sweeping smooth inverted-U arch reminiscent of the Antigravity icon
-            archPath.AddBezier(
-                new PointF(xL, yBot),
-                new PointF(size * 0.415f, yBot * 0.86f),
-                new PointF(size * 0.435f, yTop),
-                new PointF(xC, yTop));
-            archPath.AddBezier(
-                new PointF(xC, yTop),
-                new PointF(size * 0.565f, yTop),
-                new PointF(size * 0.585f, yBot * 0.86f),
-                new PointF(xR, yBot));
-
-            float archWidth = Math.Max(2.4f, size * 0.082f);
-
-            // Soft horizontal rainbow sweep: left leg (blue -> green), apex (yellow -> orange), right leg (red -> blue)
-            using (var archBrush = new LinearGradientBrush(
-                new PointF(xL - size * 0.02f, yBot),
-                new PointF(xR + size * 0.02f, yTop),
-                agBlue, agRed))
+            // 3. Original crisp "AQT" monogram centered inside the dual orbit rings
+            string label = "AQT";
+            float fontSize = size * 0.21f;
+            using var font = new Font("Segoe UI", fontSize, FontStyle.Bold, GraphicsUnit.Pixel);
+            using var sf = new StringFormat
             {
-                archBrush.InterpolationColors = new ColorBlend
-                {
-                    Colors = new[] { agBlue, agGreen, agYellow, agOrange, agRed, agBlue },
-                    Positions = new[] { 0f, 0.28f, 0.48f, 0.62f, 0.82f, 1f }
-                };
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Center,
+                FormatFlags = StringFormatFlags.NoWrap
+            };
+            var textRect = new RectangleF(0, size * 0.02f, size, size);
 
-                // Soft glow behind arch
-                using var glowPen = new Pen(Color.FromArgb(65, agBlue), archWidth * 1.4f)
-                {
-                    StartCap = LineCap.Round,
-                    EndCap = LineCap.Round,
-                    LineJoin = LineJoin.Round
-                };
-                g.DrawPath(glowPen, archPath);
-
-                using var archPen = new Pen(archBrush, archWidth)
-                {
-                    StartCap = LineCap.Round,
-                    EndCap = LineCap.Round,
-                    LineJoin = LineJoin.Round
-                };
-                g.DrawPath(archPen, archPath);
-            }
-
-            // Extra subtle yellow-orange apex highlight + blue base bridge so it matches the uploaded Antigravity mark closely
-            using (var apexBrush = new PathGradientBrush(new[]
-            {
-                new PointF(xC - size * 0.14f, yTop + size * 0.12f),
-                new PointF(xC, yTop - size * 0.05f),
-                new PointF(xC + size * 0.14f, yTop + size * 0.12f)
-            }))
-            {
-                apexBrush.CenterPoint = new PointF(xC, yTop + size * 0.03f);
-                apexBrush.CenterColor = Color.FromArgb(140, agYellow);
-                apexBrush.SurroundColors = new[] { Color.Transparent, Color.Transparent, Color.Transparent };
-                using var apexPen = new Pen(apexBrush, archWidth * 0.8f)
-                {
-                    StartCap = LineCap.Round,
-                    EndCap = LineCap.Round,
-                    LineJoin = LineJoin.Round
-                };
-                g.DrawPath(apexPen, archPath);
-            }
+            using (var shadow = new SolidBrush(Color.FromArgb(140, 0, 0, 0)))
+                g.DrawString(label, font, shadow, new RectangleF(textRect.X, textRect.Y + Math.Max(0.8f, size * 0.015f), textRect.Width, textRect.Height), sf);
+            using (var fg = new SolidBrush(Color.FromArgb(255, 241, 245, 249)))
+                g.DrawString(label, font, fg, textRect, sf);
 
             return bmp;
         }
