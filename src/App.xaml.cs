@@ -12,10 +12,9 @@ namespace AntigravityQuotaTracker
     {
         private const string DefaultGroupName = "Gemini Models";
         private const int PollIntervalSeconds = 60;
-        private const double TopOffsetDip = 10.0;
-        private const double IconGapDip = 8.0;
 
         private Mutex? _singleInstanceMutex;
+        private AppSettings _settings = null!;
         private QuotaService _quotaService = null!;
         private RingWidgetWindow _weeklyWindow = null!;
         private RingWidgetWindow _fiveHourWindow = null!;
@@ -55,16 +54,25 @@ namespace AntigravityQuotaTracker
                 return;
             }
 
+            _settings = AppSettings.Load();
             _quotaService = new QuotaService();
-            _weeklyWindow = new RingWidgetWindow(RingKind.Weekly);
-            _fiveHourWindow = new RingWidgetWindow(RingKind.FiveHour);
-            _trayManager = new TrayManager();
+            _weeklyWindow = new RingWidgetWindow(RingKind.Weekly, _settings.LayoutMode, _settings.LockIcons);
+            _fiveHourWindow = new RingWidgetWindow(RingKind.FiveHour, _settings.LayoutMode, _settings.LockIcons);
+            _trayManager = new TrayManager(_settings.LayoutMode, _settings.UseCustomPosition, _settings.LockIcons);
 
             _weeklyWindow.ContextMenuRequested += () => _trayManager.ShowContextMenuAtCursor();
             _fiveHourWindow.ContextMenuRequested += () => _trayManager.ShowContextMenuAtCursor();
             _weeklyWindow.RefreshRequested += async () => await RefreshQuotaAsync();
             _fiveHourWindow.RefreshRequested += async () => await RefreshQuotaAsync();
+            _weeklyWindow.WindowDragged += OnWindowDragged;
+            _fiveHourWindow.WindowDragged += OnWindowDragged;
+            _weeklyWindow.DragCompleted += OnDragCompleted;
+            _fiveHourWindow.DragCompleted += OnDragCompleted;
+
             _trayManager.RefreshRequested += async () => await RefreshQuotaAsync();
+            _trayManager.LockToggled += OnLockToggled;
+            _trayManager.LayoutChangeRequested += OnLayoutChangeRequested;
+            _trayManager.ResetPositionRequested += OnResetPositionRequested;
             _trayManager.ExitRequested += ShutdownApp;
 
             _weeklyWindow.Show();
@@ -83,12 +91,15 @@ namespace AntigravityQuotaTracker
             int tickCount = 0;
             _topmostTimer = new DispatcherTimer
             {
-                Interval = TimeSpan.FromMilliseconds(120)
+                Interval = TimeSpan.FromMilliseconds(250)
             };
             _topmostTimer.Tick += (_, _) =>
             {
+                if (_weeklyWindow.IsDragging || _fiveHourWindow.IsDragging)
+                    return;
+
                 tickCount++;
-                if (tickCount % 16 == 0)
+                if (tickCount % 8 == 0 && !_settings.UseCustomPosition)
                     ApplyPositions();
 
                 if (_weeklyWindow.IsBehindTaskbar())
@@ -102,16 +113,106 @@ namespace AntigravityQuotaTracker
             _ = RefreshQuotaAsync();
         }
 
+        private void OnWindowDragged(RingKind kind, double newLeft, double newTop)
+        {
+            var anchor = TaskbarHelper.GetWeeklyAnchorFromDraggedKind(kind, new Point(newLeft, newTop), _settings.LayoutMode);
+            anchor = TaskbarHelper.ClampWeeklyAnchorToScreen(anchor, _settings.LayoutMode);
+            var (weeklyPos, fiveHourPos) = TaskbarHelper.GetPairFromWeeklyAnchor(anchor, _settings.LayoutMode);
+
+            _settings.UseCustomPosition = true;
+            _settings.CustomX = weeklyPos.X;
+            _settings.CustomY = weeklyPos.Y;
+
+            SetWindowCoordinates(weeklyPos, fiveHourPos);
+        }
+
+        private void OnDragCompleted()
+        {
+            _settings.Save();
+            _trayManager.UpdateSettingsState(_settings.LayoutMode, _settings.UseCustomPosition, _settings.LockIcons);
+        }
+
+        private void OnLockToggled()
+        {
+            _settings.LockIcons = !_settings.LockIcons;
+            _weeklyWindow.SetLocked(_settings.LockIcons);
+            _fiveHourWindow.SetLocked(_settings.LockIcons);
+            _settings.Save();
+            _trayManager.UpdateSettingsState(_settings.LayoutMode, _settings.UseCustomPosition, _settings.LockIcons);
+        }
+
+        private void OnLayoutChangeRequested(RingLayoutMode newMode)
+        {
+            var oldMode = _settings.LayoutMode;
+            _settings.LayoutMode = newMode;
+            _weeklyWindow.SetLayoutMode(newMode);
+            _fiveHourWindow.SetLayoutMode(newMode);
+
+            if (_settings.UseCustomPosition && oldMode != newMode)
+            {
+                double oldW = oldMode == RingLayoutMode.SideBySide
+                    ? (TaskbarHelper.SideBySideSizeDip * 2.0 + TaskbarHelper.SideBySideGapDip)
+                    : TaskbarHelper.StackedSizeDip;
+                double oldH = oldMode == RingLayoutMode.SideBySide
+                    ? TaskbarHelper.SideBySideSizeDip
+                    : (TaskbarHelper.StackedSizeDip * 2.0 + TaskbarHelper.StackedGapDip);
+
+                double newW = newMode == RingLayoutMode.SideBySide
+                    ? (TaskbarHelper.SideBySideSizeDip * 2.0 + TaskbarHelper.SideBySideGapDip)
+                    : TaskbarHelper.StackedSizeDip;
+                double newH = newMode == RingLayoutMode.SideBySide
+                    ? TaskbarHelper.SideBySideSizeDip
+                    : (TaskbarHelper.StackedSizeDip * 2.0 + TaskbarHelper.StackedGapDip);
+
+                double adjustedX = _settings.CustomX + (oldW - newW) / 2.0;
+                double adjustedY = _settings.CustomY + (oldH - newH);
+
+                var clamped = TaskbarHelper.ClampWeeklyAnchorToScreen(
+                    new Point(adjustedX, adjustedY),
+                    newMode);
+                _settings.CustomX = clamped.X;
+                _settings.CustomY = clamped.Y;
+            }
+
+            _settings.Save();
+            ApplyPositions();
+            _trayManager.UpdateSettingsState(_settings.LayoutMode, _settings.UseCustomPosition, _settings.LockIcons);
+        }
+
+        private void OnResetPositionRequested()
+        {
+            _settings.UseCustomPosition = false;
+            _settings.Save();
+            ApplyPositions();
+            _trayManager.UpdateSettingsState(_settings.LayoutMode, _settings.UseCustomPosition, _settings.LockIcons);
+        }
+
         private void ApplyPositions()
         {
-            var (scaleX, scaleY) = _weeklyWindow.GetDpiScale();
-            var (weeklyPos, fiveHourPos) = TaskbarHelper.GetDockedPositions(
-                RingWidgetWindow.SizeDip,
-                TopOffsetDip,
-                IconGapDip,
-                scaleX,
-                scaleY);
+            Point weeklyPos;
+            Point fiveHourPos;
 
+            if (_settings.UseCustomPosition)
+            {
+                var clamped = TaskbarHelper.ClampWeeklyAnchorToScreen(
+                    new Point(_settings.CustomX, _settings.CustomY),
+                    _settings.LayoutMode);
+                (weeklyPos, fiveHourPos) = TaskbarHelper.GetPairFromWeeklyAnchor(clamped, _settings.LayoutMode);
+            }
+            else
+            {
+                var (scaleX, scaleY) = _weeklyWindow.GetDpiScale();
+                (weeklyPos, fiveHourPos) = TaskbarHelper.GetDockedPositions(
+                    _settings.LayoutMode,
+                    scaleX,
+                    scaleY);
+            }
+
+            SetWindowCoordinates(weeklyPos, fiveHourPos);
+        }
+
+        private void SetWindowCoordinates(Point weeklyPos, Point fiveHourPos)
+        {
             if (Math.Abs(_weeklyWindow.Left - weeklyPos.X) > 0.5 || Math.Abs(_weeklyWindow.Top - weeklyPos.Y) > 0.5)
             {
                 _weeklyWindow.Left = weeklyPos.X;
