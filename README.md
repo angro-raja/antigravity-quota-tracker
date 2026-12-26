@@ -33,6 +33,12 @@ $d="$env:LOCALAPPDATA\Programs\AQT"; New-Item -ItemType Directory -Force $d | Ou
 
 Or simply download **[AQT.exe (Latest Release)](https://github.com/angro-raja/antigravity-quota-tracker/releases/latest/download/AQT.exe)** and double-click it.
 
+### Uninstall (One Command)
+
+```powershell
+Stop-Process -Name AQT -ErrorAction SilentlyContinue; Remove-Item "$env:LOCALAPPDATA\Programs\AQT","$env:APPDATA\antigravity-quota-tracker","$([Environment]::GetFolderPath('Desktop'))\AQT.lnk" -Recurse -Force -ErrorAction SilentlyContinue
+```
+
 ---
 
 ## How It Works
