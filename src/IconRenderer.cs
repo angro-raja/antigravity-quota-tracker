@@ -34,7 +34,7 @@ namespace AntigravityQuotaTracker
 
         public static Icon CreateAppTrayIcon(int size = 64)
         {
-            using var bmp = RenderDoubleOrbitAppLogo(size);
+            using var bmp = RenderMinimalTrayIcon(size);
             var hIcon = bmp.GetHicon();
             try
             {
@@ -45,6 +45,69 @@ namespace AntigravityQuotaTracker
             {
                 DestroyIcon(hIcon);
             }
+        }
+
+        /// <summary>
+        /// Renders an ultra-minimal, razor-sharp 16–64px system tray icon echoing the AQT Double Orbit
+        /// logo with zero unreadable text and no usage indicator (clean concentric arcs + center dot).
+        /// </summary>
+        public static Bitmap RenderMinimalTrayIcon(int size)
+        {
+            var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+            using var g = Graphics.FromImage(bmp);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.Clear(Color.Transparent);
+
+            Color teal = Color.FromArgb(255, 20, 184, 166);     // #14B8A6
+            Color sky = Color.FromArgb(255, 56, 189, 248);      // #38BDF8
+            Color emerald = Color.FromArgb(255, 16, 185, 129);  // #10B981
+            Color amber = Color.FromArgb(255, 245, 158, 11);    // #F59E0B
+
+            // 1. Clean thick outer orbit ring (Teal -> Sky) on transparent background
+            float outerThick = Math.Max(2.2f, size * 0.125f);
+            float outerInset = outerThick * 0.62f;
+            var outerRect = new RectangleF(outerInset, outerInset, size - outerInset * 2f, size - outerInset * 2f);
+
+            using (var outerBrush = new LinearGradientBrush(
+                new PointF(outerRect.Left, outerRect.Bottom),
+                new PointF(outerRect.Right, outerRect.Top),
+                teal, sky))
+            using (var outerPen = new Pen(outerBrush, outerThick)
+            {
+                StartCap = LineCap.Round,
+                EndCap = LineCap.Round
+            })
+            {
+                g.DrawEllipse(outerPen, outerRect);
+            }
+
+            // 2. Clean inner orbit arc (Emerald -> Amber)
+            float innerThick = Math.Max(2.0f, size * 0.115f);
+            float innerInset = size * 0.255f;
+            var innerRect = new RectangleF(innerInset, innerInset, size - innerInset * 2f, size - innerInset * 2f);
+
+            using (var innerBrush = new LinearGradientBrush(
+                new PointF(innerRect.Left, innerRect.Top),
+                new PointF(innerRect.Right, innerRect.Bottom),
+                emerald, amber))
+            using (var innerPen = new Pen(innerBrush, innerThick)
+            {
+                StartCap = LineCap.Round,
+                EndCap = LineCap.Round
+            })
+            {
+                g.DrawArc(innerPen, innerRect, -110f, 250f);
+            }
+
+            // 3. Crisp center dot (telemetry core)
+            float dotSize = Math.Max(3.0f, size * 0.19f);
+            float dotPos = (size - dotSize) / 2f;
+            using (var dotBrush = new SolidBrush(Color.FromArgb(255, 241, 245, 249)))
+                g.FillEllipse(dotBrush, dotPos, dotPos, dotSize, dotSize);
+
+            return bmp;
         }
 
         public static Icon CreateTrayIcon(int displayPercent, int remainingPercentForColor, RingKind kind = RingKind.FiveHour, int size = 64)

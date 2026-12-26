@@ -11,6 +11,8 @@ namespace AntigravityQuotaTracker
     public partial class RingWidgetWindow : Window
     {
         public const double SizeDip = 38.0;
+        private const double GridSnapDip = 8.0;
+        private const double TaskbarCenterSnapThresholdDip = 14.0;
 
         private const int GWL_EXSTYLE = -20;
         private const int WS_EX_TOOLWINDOW = 0x00000080;
@@ -53,7 +55,10 @@ namespace AntigravityQuotaTracker
 
         private readonly RingKind _kind;
         private HwndSource? _hwndSource;
-        private bool _dragged;
+        private bool _isDragging;
+        private bool _dragMoved;
+        private Point _dragStartScreenDip;
+        private Point _dragStartWindowDip;
 
         public event Action? ContextMenuRequested;
         public event Action? RefreshRequested;
@@ -258,39 +263,87 @@ namespace AntigravityQuotaTracker
 
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            _dragged = false;
+            _dragMoved = false;
             if (Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
             {
-                try
-                {
-                    double beforeLeft = Left;
-                    double beforeTop = Top;
-                    DragMove();
-                    if (Math.Abs(Left - beforeLeft) > 1.0 || Math.Abs(Top - beforeTop) > 1.0)
-                    {
-                        _dragged = true;
-                        PositionChanged?.Invoke(_kind, Left, Top);
-                    }
-                }
-                catch
-                {
-                    // Ignore if mouse was released before DragMove started.
-                }
+                var (scaleX, scaleY) = GetDpiScale();
+                var cursorPx = System.Windows.Forms.Cursor.Position;
+                _dragStartScreenDip = new Point(cursorPx.X / scaleX, cursorPx.Y / scaleY);
+                _dragStartWindowDip = new Point(Left, Top);
+                _isDragging = true;
+                CaptureMouse();
+            }
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            if (!_isDragging) return;
+
+            if (e.LeftButton != MouseButtonState.Pressed || !Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
+            {
+                FinishDrag();
+                return;
+            }
+
+            var (scaleX, scaleY) = GetDpiScale();
+            var cursorPx = System.Windows.Forms.Cursor.Position;
+            var currentScreenDip = new Point(cursorPx.X / scaleX, cursorPx.Y / scaleY);
+
+            double rawX = _dragStartWindowDip.X + (currentScreenDip.X - _dragStartScreenDip.X);
+            double rawY = _dragStartWindowDip.Y + (currentScreenDip.Y - _dragStartScreenDip.Y);
+
+            // Snap to crisp 8 DIP grid squares
+            double snappedX = Math.Round(rawX / GridSnapDip) * GridSnapDip;
+            double snappedY = Math.Round(rawY / GridSnapDip) * GridSnapDip;
+
+            // Magnetic snap to the exact horizontal center of a vertical taskbar when nearby
+            var (dockedWeekly, _) = TaskbarHelper.GetDockedPositions(SizeDip, 10.0, 8.0, scaleX, scaleY);
+            if (Math.Abs(rawX - dockedWeekly.X) <= TaskbarCenterSnapThresholdDip)
+                snappedX = dockedWeekly.X;
+
+            if (Math.Abs(snappedX - Left) > 0.1 || Math.Abs(snappedY - Top) > 0.1)
+            {
+                Left = snappedX;
+                Top = snappedY;
+                _dragMoved = true;
             }
         }
 
         private void Window_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            if (_dragged)
+            if (_isDragging)
             {
-                _dragged = false;
-                return;
+                bool moved = _dragMoved;
+                FinishDrag();
+                if (moved)
+                    return;
             }
 
             if (!Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
             {
                 PulseRefresh();
                 RefreshRequested?.Invoke();
+            }
+        }
+
+        protected override void OnLostMouseCapture(MouseEventArgs e)
+        {
+            base.OnLostMouseCapture(e);
+            if (_isDragging)
+                FinishDrag();
+        }
+
+        private void FinishDrag()
+        {
+            _isDragging = false;
+            if (IsMouseCaptured)
+                ReleaseMouseCapture();
+
+            if (_dragMoved)
+            {
+                PositionChanged?.Invoke(_kind, Left, Top);
+                _dragMoved = false;
             }
         }
 

@@ -16,7 +16,7 @@
     <RepositoryUrl>https://github.com/angro-raja/antigravity-quota-tracker</RepositoryUrl>
     <PackageProjectUrl>https://github.com/angro-raja/antigravity-quota-tracker</PackageProjectUrl>
     <Description>Minimalist Windows taskbar and system tray quota tracker for Google Antigravity (7-day and 5-hour limits).</Description>
-    <Version>3.2.0</Version>
+    <Version>3.3.0</Version>
     <ApplicationIcon Condition="Exists('..\Assets\app.ico')">..\Assets\app.ico</ApplicationIcon>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>

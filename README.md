@@ -54,7 +54,7 @@ Stop-Process -Name AQT -ErrorAction SilentlyContinue; Remove-Item "$env:LOCALAPP
   - **Dark Yellow** (`41–60%`): `#CA8A04 → #A16207`
   - **Dark Orange** (`21–40%`): `#EA580C → #C2410C`
   - **Dark Red** (`≤ 20%`): `#DC2626 → #991B1B`
-- System tray icon uses the original `AQT` Double Orbit gauge logo (teal/sky + emerald/amber palette)
+- System tray icon is a minimal, text-free Double Orbit emblem (teal/sky + emerald/amber + center dot) — never shows usage and stays sharp at 16px
 
 ---
 
@@ -64,7 +64,7 @@ Stop-Process -Name AQT -ErrorAction SilentlyContinue; Remove-Item "$env:LOCALAPP
 | --- | --- |
 | **Hover** over `7D` or `5H` ring | Shows detailed tooltip with progress bar & reset time |
 | **Left-click** either ring | Instant refresh (with subtle pulse) |
-| **Alt + Drag** either ring | Move that ring anywhere on screen (position is remembered) |
+| **Alt + Drag** either ring | Move with snappy `8 px` grid snapping + magnetic taskbar center-snap |
 | **Right-click** ring or tray icon | Opens menu: `Refresh now` / `Reset position` / `Exit` |
 | **`Reset position`** | Snaps both rings back to the top-left of the screen / taskbar |
 
